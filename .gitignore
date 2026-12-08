@@ -1,2 +1,4 @@
 tiles_preview/
 *.log
+*_test*
+tiles_test/
