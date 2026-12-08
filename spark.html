@@ -12,7 +12,6 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: #101418; color: #eef2f6; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
   canvas#view { display: block; touch-action: none; cursor: grab; }
   canvas#view.go { cursor: pointer; }
-  body.doll canvas#view { cursor: grab; }
   #start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, #1c2530 0%, #0c0f13 75%); z-index: 30; padding: 20px; box-sizing: border-box; }
   #card { max-width: 480px; text-align: center; }
   #card h1 { font-size: 24px; margin: 0 0 8px; font-weight: 650; }
@@ -30,11 +29,11 @@
   .ui button:active, .ui button.on { background: rgba(61, 139, 253, .9); border-color: transparent; }
   #tour { bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); }
   #bSpeed { min-width: 58px; }
+  #bPhoto { padding: 0 18px; }
   #side { right: calc(12px + env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); flex-direction: column; align-items: flex-end; }
   #side button { text-align: left; }
   #side .t { margin-left: 7px; font-weight: 600; }
-  @media (max-width: 760px), (max-height: 520px) { #side .t { display: none; } #side button { padding: 0; width: 46px; text-align: center; } }
-  /* map card: plan / stacked floors on the left, building section (levels) on the right */
+  @media (max-width: 760px), (max-height: 520px) { #side .t { display: none; } #side button { padding: 0; width: 46px; text-align: center; } #tour .t { display: none; } }
   #mapcard { position: fixed; z-index: 10; left: calc(12px + env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); border-radius: 14px; padding: 8px; display: grid; grid-template-columns: auto auto; gap: 6px; }
   #where { grid-column: 1 / 3; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 296px; }
   #where small { color: #8e9aa6; font-weight: 500; }
@@ -60,7 +59,6 @@
   #areas .lv { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #8e9aa6; margin: 4px 4px 0; }
   @media (min-width: 761px) and (min-height: 521px) { #areas, .panel { right: calc(170px + env(safe-area-inset-right)); } }
   .panel { position: fixed; z-index: 16; right: calc(68px + env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); width: 300px; max-width: calc(100vw - 90px); max-height: calc(100% - 100px); overflow-y: auto; border-radius: 14px; padding: 10px 14px 12px; display: none; font-size: 13px; box-sizing: border-box; }
-  .panel h3 { margin: 10px 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #8e9aa6; font-weight: 650; }
   .panel label { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin: 7px 0; }
   .panel label input[type=range] { grid-column: 1 / 3; width: 100%; margin: 4px 0 0; accent-color: #3d8bfd; }
   .panel label i { font-style: normal; color: #9aa6b2; }
@@ -71,7 +69,7 @@
   .panel button.on { background: rgba(61,139,253,.9); border-color: transparent; }
   #stick { position: fixed; z-index: 10; left: calc(22px + env(safe-area-inset-left)); bottom: calc(80px + env(safe-area-inset-bottom)); width: 104px; height: 104px; border-radius: 50%; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); touch-action: none; display: none; }
   #stick i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(255,255,255,.33); }
-  body.ready.touch.free #stick { display: block; }
+  body.ready.touch #stick { display: block; }
   #hot, #dhl { position: fixed; inset: 0; pointer-events: none; z-index: 9; }
   #hot button { position: absolute; pointer-events: auto; transform: translate(-50%, -100%); font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,.25); background: rgba(14, 18, 24, .78); white-space: nowrap; }
   #hot button.lift { border-color: rgba(98, 220, 160, .7); }
@@ -81,7 +79,10 @@
   #dhbar button { height: 40px; }
   #dhExit { background: rgba(61, 139, 253, .9) !important; }
   body.doll #dhbar { display: flex; }
-  body.doll #mapcard, body.doll #tour, body.doll #hot, body.doll #side, body.doll #stick { display: none !important; }
+  body.doll #mapcard, body.doll #tour, body.doll #hot, body.doll #side, body.doll #stick, body.doll #photoTag { display: none !important; }
+  #photoTag { position: fixed; z-index: 11; top: calc(14px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); padding: 7px 14px; border-radius: 16px; font-size: 13px; font-weight: 600; display: none; white-space: nowrap; }
+  body.photo #photoTag { display: block; }
+  #fade { position: fixed; inset: 0; background: #101418; opacity: 0; pointer-events: none; z-index: 8; transition: opacity .18s; }
   #tip { position: fixed; z-index: 12; padding: 4px 10px; border-radius: 10px; font-size: 13px; pointer-events: none; display: none; white-space: nowrap; }
   #help { position: fixed; z-index: 25; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,10,13,.72); padding: 20px; }
   #help div { max-width: 520px; max-height: 86vh; overflow-y: auto; background: #161c23; border-radius: 16px; padding: 18px 20px; font-size: 14px; color: #c9d2db; }
@@ -96,7 +97,7 @@
 <!--CESIUM:BODY-->
 <div id="start"><div id="card">
   <h1>Office 360 scan</h1>
-  <p>Level 3, down the stairs to the Level 1 lobby and lifts. Real 360&deg; photos all the way, a stacked floor map and a 3D view of the floors.</p>
+  <p>Walk through Level 3, down the stairs to the Level 1 lobby and lifts, in 3D. Press <b>F</b> (or 📷) anywhere to see the real 360&deg; photo around you.</p>
   <button id="go" disabled>Loading…</button>
   <div id="bar"><i></i></div>
   <div class="keys" id="keys"></div>
@@ -109,14 +110,13 @@
   <div id="mapmodes">
     <button data-m="2d" title="Plan of one floor (M)">2D</button>
     <button data-m="25d" title="All floors stacked: Level 3, stairs, Level 1 (M)">2.5D</button>
-    <button data-m="3d" title="The building in 3D, ceilings cut (F)">3D</button>
+    <button data-m="3d" title="The building in 3D, ceilings cut (B)">3D</button>
     <button id="bBig" title="Bigger map">&#10530;</button>
   </div>
 </div>
 <div class="ui" id="side">
   <button id="bAreas" title="Areas (L)">&#9776;<span class="t">Areas</span></button>
-  <button id="bDoll" title="3D floors: the building with ceilings cut (F)">&#127970;<span class="t">3D floors</span></button>
-  <button id="bGhost" title="Ghost mode: show the 3D scan while moving (G)">&#128123;<span class="t">Ghost off</span></button>
+  <button id="bDoll" title="3D floors: the building with ceilings cut (B)">&#127970;<span class="t">3D floors</span></button>
   <button id="bSet" title="Navigation and picture settings (O)">&#9881;&#65039;<span class="t">Settings</span></button>
   <!--CESIUM:BUTTON-->
   <button id="bHelp" title="Controls (H)">?<span class="t">Help</span></button>
@@ -130,25 +130,28 @@
 </div>
 <div class="ui" id="tour">
   <button id="bPrev" title="Previous stop (,)">&#9664;</button>
-  <button id="bPlay" title="Play the guided tour (P)">&#9654; Tour</button>
+  <button id="bPlay" title="Guided walk (P)">&#9654;<span class="t"> Tour</span></button>
   <button id="bNext" title="Next stop (.)">&#9654;</button>
-  <button id="bSpeed" title="Move speed (click to change; finer in Settings)">1&times;</button>
+  <button id="bPhoto" title="Photo: see the real 360° photo around you (F)">&#128247;<span class="t"> Photo (F)</span></button>
+  <button id="bSpeed" title="Walking speed (click to change; finer in Settings)">1&times;</button>
 </div>
 <div class="ui" id="dhbar">
   <button data-f="all">All floors</button><button data-f="0">Level 3</button><button data-f="1">Stairs</button><button data-f="2">Level 1</button>
   <button id="dhScan" title="Show the 3D scan (Gaussian splats) instead of the model">3D scan</button>
-  <button id="dhExit" title="Back to the photos (Esc)">&#10005; Back inside</button>
+  <button id="dhExit" title="Back inside (Esc)">&#10005; Back inside</button>
 </div>
+<div id="photoTag" class="glass">360&deg; photo · press <b>F</b> or move to walk in 3D again</div>
 <div id="hot"></div>
 <div id="dhl"></div>
 <div id="tip" class="glass"></div>
 <div id="stick"><i></i></div>
+<div id="fade"></div>
 <div id="toast" class="glass"></div>
 <div id="help"><div id="helpText"></div></div>
 
 <script type="module">
 import * as THREE from 'three';
-THREE.ColorManagement.enabled = false;   // photos and plans are drawn with their own (sRGB) values
+THREE.ColorManagement.enabled = false;   // photos, plans and splats are drawn with their own (sRGB) values
 
 const P = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
@@ -162,34 +165,31 @@ const store = {
 };
 
 // ---------- settings (remembered in this browser) ----------
-const NAV_DEFAULT = { speed: 1, dwell: 1.8, fov: MOBILE ? 75 : 70, sens: 1, spin: false };
-const nav = P.has('shot') ? { ...NAV_DEFAULT } : store.get('office31Nav', NAV_DEFAULT);
+const NAV_DEFAULT = { speed: 1.3, eye: 1.5, fov: MOBILE ? 75 : 70, sens: 1, dwell: 0.4, spin: false };
+const nav = P.has('shot') ? { ...NAV_DEFAULT } : store.get('office31Walk', NAV_DEFAULT);
 const PRESETS = {
-  Neutral: { amount: 0, bright: 1, contrast: 1, sat: 1, blacks: 0 },                // tones exactly as in the photos
-  Clear: { amount: 0.22, bright: 1.03, contrast: 1.15, sat: 1.06, blacks: 0.02 },
+  Neutral: { amount: 0, bright: 1, contrast: 1, sat: 1, blacks: 0 },
+  Clear: { amount: 0.25, bright: 1.03, contrast: 1.18, sat: 1.08, blacks: 0.03 },
   Punchy: { amount: 0.28, bright: 1, contrast: 1.4, sat: 1.18, blacks: 0.05 },
   Bright: { amount: 0.2, bright: 1.15, contrast: 1.12, sat: 1.05, blacks: 0.02 },
 };
 const LOOK_DEFAULT = PRESETS.Clear;
 const look = P.has('shot') ? { ...LOOK_DEFAULT } : store.get('office31Look', LOOK_DEFAULT);
 for (const k in look) if (P.get(k) !== null) look[k] = +P.get(k);
-let ghost = P.get('ghost') === '1';
 
-const KEYS_TOUCH = '<b>Touch the floor</b>: a circle shows where you can go; lift your finger to walk there · <b>Drag</b> to look · <b>Pinch</b> to zoom · <b>Map</b>: 2D, 2.5D (all floors stacked) or 3D; tap a spot to go there.';
-const KEYS_DESK = '<b>Point at the floor</b>: a circle shows where you can go; click to walk there · <b>Drag</b> to look · <b>Wheel</b> zoom · <b>W S</b> / <b>&uarr; &darr;</b> step forward or back · <b>Map</b>: 2D, 2.5D (all floors stacked) or 3D.';
+const KEYS_TOUCH = '<b>Joystick</b> to walk · <b>drag</b> to look · <b>tap the floor</b> to walk there · <b>pinch</b> to zoom · <b>📷</b> the real 360&deg; photo around you.';
+const KEYS_DESK = '<b>W A S D</b> or <b>arrows</b> to walk (<b>Shift</b> faster) · <b>drag</b> to look · <b>click the floor</b> to walk there · <b>F</b> the real 360&deg; photo around you.';
 $('keys').innerHTML = MOBILE ? KEYS_TOUCH : KEYS_DESK;
-$('helpText').innerHTML = '<b>Moving</b><ul><li>' + (MOBILE ? KEYS_TOUCH : KEYS_DESK) + '</li>' +
-  '<li><b>Stairs</b> and <b>Lift</b> labels in the view take you between floors.</li>' +
-  '<li><b>&#9664; &#9654;</b> previous / next stop · <b>&#9654; Tour</b> guided walk · <b>1&times;</b> move speed.</li></ul>' +
-  '<b>Floor map</b> (top left)<ul><li><b>2D</b>: plan of one floor; the levels on its right switch floor.</li>' +
-  '<li><b>2.5D</b>: Level 3, the staircase and Level 1 stacked; drag it to turn; tap a spot to go there.</li>' +
-  '<li><b>3D</b> / <b>&#127970; 3D floors</b>: the building from outside with the ceilings cut; pick a floor, drag to turn, pinch or wheel to zoom, tap a dot to go in.</li>' +
-  '<li><b>&#10530;</b> enlarges the map.</li></ul>' +
-  '<b>&#128123; Ghost mode</b><ul><li><b>Off</b> (default): you always see the real 360&deg; photos; moving between stops projects them onto the room.</li>' +
-  '<li><b>On</b>: the 3D scan (Gaussian splats) shows while you move, and you can walk freely (joystick / W A S D).</li></ul>' +
-  '<b>&#9881;&#65039; Settings</b><ul><li>Navigation: move speed, tour pause, field of view, look sensitivity, slow turn when idle.</li>' +
-  '<li>Picture: presets plus brightness, contrast, colour, haze cut and sharpening.</li><li>Full screen and a link to the exact view you are looking at.</li></ul>' +
-  (MOBILE ? '' : '<b>Keys</b>: <b>P</b> tour · <b>, .</b> stops · <b>G</b> ghost · <b>F</b> 3D floors · <b>M</b> map mode · <b>L</b> areas · <b>O</b> settings · <b>H</b> help · <b>Esc</b> close.') +
+$('helpText').innerHTML = '<b>3D walking</b><ul><li>' + (MOBILE ? KEYS_TOUCH : KEYS_DESK) + '</li>' +
+  '<li>Walls stop you; the stairs carry you between floors. <b>Stairs</b> and <b>Lift</b> labels in the view take you to the other floor.</li>' +
+  '<li><b>&#9664; &#9654;</b> previous / next stop · <b>&#9654; Tour</b> a guided walk · <b>1&times;</b> walking speed.</li></ul>' +
+  '<b>&#128247; Photo (F)</b><ul><li>Glides to the nearest spot where a 360&deg; photo was taken and shows it all around you. Press <b>F</b> again, or walk, to go back to 3D.</li></ul>' +
+  '<b>Floor map</b> (top left)<ul><li><b>2D</b>: a top-down photo of the floor you are on; the levels on its right switch floor.</li>' +
+  '<li><b>2.5D</b>: Level 3, the staircase and Level 1 stacked; drag to turn it; tap a spot to go there.</li>' +
+  '<li><b>3D</b> / <b>&#127970; 3D floors</b>: the building from outside with the ceilings cut; pick a floor, drag to turn, tap a dot to go in.</li></ul>' +
+  '<b>&#9881;&#65039; Settings</b><ul><li>Navigation: walking speed, eye height, field of view, look sensitivity, tour pause, slow turn when idle.</li>' +
+  '<li>Picture: presets plus brightness, contrast, colour, haze cut and sharpening.</li><li>Full screen and a link to the exact view.</li></ul>' +
+  (MOBILE ? '' : '<b>Keys</b>: <b>F</b> photo · <b>P</b> tour · <b>, .</b> stops · <b>B</b> 3D floors · <b>M</b> map mode · <b>L</b> areas · <b>O</b> settings · <b>H</b> help · <b>Esc</b> close.') +
   '<!--CESIUM:HELP-->';
 
 // ---------- renderer ----------
@@ -200,18 +200,23 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.domElement.id = 'view';
 document.body.prepend(renderer.domElement);
 const canvas = renderer.domElement;
-const scene = new THREE.Scene();                 // photos, ring, labels
-const splatScene = new THREE.Scene();            // 3D scan (ghost mode) and the scan of the floors
+const scene = new THREE.Scene();                 // photo, ring
+const splatScene = new THREE.Scene();            // the 3D scan
 const dollScene = new THREE.Scene(); dollScene.visible = false;   // 3D floors model
-const dotScene = new THREE.Scene();              // stop dots of the 3D floors view, always on top
+const dotScene = new THREE.Scene();              // stop dots of the 3D floors view
 const BG = new THREE.Color(0x101418);
 const camera = new THREE.PerspectiveCamera(nav.fov, innerWidth / innerHeight, 0.03, 800);
 camera.rotation.order = 'YXZ';
 const MAXTEX = renderer.capabilities.maxTextureSize, ANISO = Math.min(16, renderer.capabilities.getMaxAnisotropy());
-addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); onResize(); sizeMap(); });
 let onResize = () => {};
-let sparkP = null;   // Spark (splat renderer) is loaded only when the scan or the 3D floors are needed
-const sparkMod = () => sparkP ??= import('@sparkjsdev/spark').then(S => { splatScene.add(new S.SparkRenderer({ renderer, blurAmount: 0.2 })); return S; });
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); onResize(); sizeMap(); });
+let sparkP = null;
+const sparkMod = () => sparkP ??= import('@sparkjsdev/spark').then(S => {
+  // as in the original office viewer: blur 0.15 is closest to the photos, and Spark's linear-light blending
+  // (which it switches on when drawing off-screen, as we do for the picture pass) is turned off to keep the trained colours
+  const sr = new S.SparkRenderer({ renderer, blurAmount: 0.15, maxStdDev: Math.sqrt(8), minAlpha: 0.5 / 255 });
+  const before = sr.onBeforeRender.bind(sr); sr.onBeforeRender = (...a) => { before(...a); if (sr.uniforms?.encodeLinear) sr.uniforms.encodeLinear.value = false; };
+  splatScene.add(sr); return S; });
 
 // ---------- data ----------
 const tour = await (await fetch('tour.json', { cache: 'no-cache' })).json();
@@ -226,8 +231,6 @@ const applyAlign = m => { m.matrixAutoUpdate = false; m.matrix.copy(ALIGN); m.ma
 const wrap = a => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
 let toastT = 0;
 function toast(s) { const t = $('toast'); t.textContent = s; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 2600); }
-
-// download files with progress (each list entry: { f, bytes }); returns one Uint8Array per entry
 async function fetchFiles(list, onProg) {
   const total = list.reduce((a, p) => a + p.bytes, 0); let got = 0;
   const one = async (p, tries = 0) => {
@@ -246,221 +249,201 @@ async function fetchJoined(list, onProg) {
   const all = new Uint8Array(bufs.reduce((a, b) => a + b.length, 0)); let o = 0; for (const b of bufs) { all.set(b, o); o += b.length; } return all;
 }
 
-// ==== SCAN:BEGIN ==== (Spark: the scan as one SPZ file; only needed in ghost mode)
+// ==== SCAN:BEGIN ==== (Spark: the scan as one SPZ file)
 let scanState = 0, scanP = null, scanMesh = null;
-function ensureScan() {
+function ensureScan(onProg) {
   if (scanP) return scanP;
   scanState = 1;
   scanP = (async () => {
     const S = await sparkMod();
-    const bytes = await fetchJoined(src.parts, f => toast('Loading the 3D scan ' + Math.round(f * 100) + '%'));
+    const bytes = await fetchJoined(P.get('scan') ? [{ f: P.get('scan'), bytes: 3e7 }] : src.parts, onProg);   // ?scan= for side-by-side checks
     scanMesh = new S.SplatMesh({ fileBytes: bytes, fileName: src.name });
-    await scanMesh.initialized; applyAlign(scanMesh); scanMesh.visible = false; splatScene.add(scanMesh); scanState = 2;
-    if (ghost) toast('Ghost mode: the 3D scan shows while you move');
-  })().catch(e => { scanState = 0; scanP = null; toast('Could not load the 3D scan: ' + e.message); });
+    await scanMesh.initialized; applyAlign(scanMesh); splatScene.add(scanMesh); scanState = 2;
+  })();
   return scanP;
 }
+const scanWait = () => Promise.resolve();
 const scanInThree = () => !!(scanMesh && scanMesh.visible);
 function scanVisible(on) { if (scanMesh) scanMesh.visible = on; }
 function scanFrame(phase) { return false; }
-function scanOpacity(k) {}
 // ==== SCAN:END ====
 
-// ---------- 360 photo layer ----------
-// Each photo is drawn on a mesh shaped like the room around its stop (a depth map made from the 3D scan), so
-// when you move, the photos stay put on the floor and walls (the way Street View moves between panoramas):
-// the stop you leave and the stop you go to are both projected onto the room and cross-faded.
-const DW = 256, DH = 128, NV = (DW + 1) * (DH + 1);
-const DIRS = new Float32Array(NV * 3);
-for (let j = 0; j <= DH; j++) {
-  const ph = j / DH * Math.PI, sp = Math.sin(ph), cp = Math.cos(ph);
-  for (let i = 0; i <= DW; i++) { const th = (i / DW - 0.5) * 2 * Math.PI, k = (j * (DW + 1) + i) * 3; DIRS[k] = sp * Math.sin(th); DIRS[k + 1] = cp; DIRS[k + 2] = -sp * Math.cos(th); }
-}
-const IDX = new Uint32Array(DW * DH * 6);
-for (let j = 0, q = 0; j < DH; j++) for (let i = 0; i < DW; i++, q += 6) { const a = j * (DW + 1) + i, c = a + DW + 1; IDX.set([a, c, a + 1, a + 1, c, c + 1], q); }
-function nodePositions(dep) {
-  const out = new Float32Array(NV * 3);
-  for (let j = 0; j <= DH; j++) {
-    const r0 = Math.max(0, j - 1) * DW, r1 = Math.min(DH - 1, j) * DW;
-    for (let i = 0; i <= DW; i++) {
-      const c0 = (i + DW - 1) % DW, c1 = i % DW, k = (j * (DW + 1) + i) * 3;
-      const d = dep ? (dep[r0 + c0] + dep[r0 + c1] + dep[r1 + c0] + dep[r1 + c1]) * 0.25 : 8;
-      out[k] = DIRS[k] * d; out[k + 1] = DIRS[k + 1] * d; out[k + 2] = DIRS[k + 2] * d;
-    }
+// ---------- walls (from the scan) for collisions and line of sight ----------
+const WG = 0.1, WALLS = {};
+for (const L of [0, 2]) {
+  const b = (tour.walls3d || {})[L] || []; if (!b.length) continue;
+  let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+  for (let k = 0; k < b.length; k += 4) { x0 = Math.min(x0, b[k]); z0 = Math.min(z0, b[k + 1]); x1 = Math.max(x1, b[k + 2]); z1 = Math.max(z1, b[k + 3]); }
+  const nx = Math.ceil((x1 - x0) / WG) + 1, nz = Math.ceil((z1 - z0) / WG) + 1, g = new Uint8Array(nx * nz);
+  for (let k = 0; k < b.length; k += 4) {
+    if (Math.max(b[k + 2] - b[k], b[k + 3] - b[k + 1]) < 0.5) continue;   // specks are not walls
+    for (let i = Math.floor((b[k] - x0) / WG); i < Math.ceil((b[k + 2] - x0) / WG); i++) for (let j = Math.floor((b[k + 1] - z0) / WG); j < Math.ceil((b[k + 3] - z0) / WG); j++) g[j * nx + i] = 1;
   }
-  return out;
+  WALLS[L] = { x0, z0, nx, nz, g };
 }
-async function loadDepth(url) {
-  const img = new Image(); img.src = url; await img.decode();
-  const c = document.createElement('canvas'); c.width = DW; c.height = DH;
-  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
-  const px = g.getImageData(0, 0, DW, DH).data, dep = new Float32Array(DW * DH);
-  for (let k = 0; k < DW * DH; k++) dep[k] = Math.max(0.3, (px[k * 4] * 256 + px[k * 4 + 1]) / 1000);
-  return nodePositions(dep);
+function wallAt(L, x, z) { const w = WALLS[L]; if (!w) return false; const i = Math.floor((x - w.x0) / WG), j = Math.floor((z - w.z0) / WG); return i >= 0 && j >= 0 && i < w.nx && j < w.nz && w.g[j * w.nx + i] === 1; }
+function wallNear(L, x, z, r) { return wallAt(L, x, z) || wallAt(L, x + r, z) || wallAt(L, x - r, z) || wallAt(L, x, z + r) || wallAt(L, x, z - r); }
+function clearLine(L, ax, az, bx, bz) { const d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d / 0.08); for (let k = 1; k < n; k++) { const t = k / n; if (wallAt(L, ax + (bx - ax) * t, az + (bz - az) * t)) return false; } return true; }
+
+// ---------- where we are: height and level follow the walked path (so the stairs work) ----------
+const pos = new THREE.Vector3();
+let yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, fov = nav.fov, tFov = nav.fov, cur = Math.min(WP.length - 1, +(P.get('wp') || tour.start || 0));
+function near3(x, z, yRef) {     // the three closest stops at about our height (L1 is under L3)
+  const best = [];
+  for (const w of WP) {
+    if (Math.abs(w.p.y - yRef) > 2.6) continue;
+    const d = (w.p.x - x) ** 2 + (w.p.z - z) ** 2;
+    if (best.length < 3 || d < best[2].d) { best.push({ w, d }); best.sort((a, b) => a.d - b.d); if (best.length > 3) best.pop(); }
+  }
+  return best;
 }
-const photoMat = () => new THREE.ShaderMaterial({
-  uniforms: { map: { value: null }, center: { value: new THREE.Vector3() }, opacity: { value: 1 } },
-  vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-  fragmentShader: `uniform sampler2D map; uniform vec3 center; uniform float opacity; varying vec3 vW;
-    void main(){ vec3 d = normalize(vW - center);
+function eyeAt(x, z, yRef) {     // camera height: the recorded camera path, blended between the nearest stops
+  const b = near3(x, z, yRef); if (!b.length) return yRef;
+  let s = 0, ws = 0; for (const o of b) { const w = 1 / (o.d + 0.04); s += w * (o.w.p.y - (o.w.p.y - o.w.floor) + nav.eye); ws += w; } return s / ws;
+}
+function canStand(x, z) {
+  const b = near3(x, z, pos.y); if (!b.length) return false;
+  const L = b[0].w.level;
+  if (b[0].d > (L === 1 ? 1.0 : 3.4) ** 2) return false;              // stay inside the scanned space
+  if (L !== 1 && wallNear(L, x, z, 0.16)) return false;
+  return true;
+}
+function tryMove(dx, dz) {
+  const inside = !canStand(pos.x, pos.z);                               // already inside something: let the walker out
+  if (inside || canStand(pos.x + dx, pos.z + dz)) { pos.x += dx; pos.z += dz; return true; }
+  if (canStand(pos.x + dx, pos.z)) { pos.x += dx; return true; }
+  if (canStand(pos.x, pos.z + dz)) { pos.z += dz; return true; }
+  return false;
+}
+function nearestStop(x, z, yRef, level) { let b = -1, bd = 1e9; for (const w of WP) { if (level !== undefined && w.level !== level) continue; if (Math.abs(w.p.y - yRef) > 2.6) continue; const d = (w.p.x - x) ** 2 + (w.p.z - z) ** 2; if (d < bd) { bd = d; b = w.i; } } return b < 0 ? cur : b; }
+
+// ---------- 360 photo (F): shown around the nearest photo spot ----------
+const photoMat = new THREE.ShaderMaterial({
+  uniforms: { map: { value: null }, opacity: { value: 0 } },
+  vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D map; uniform float opacity; varying vec3 vDir;
+    void main(){ vec3 d = normalize(vDir);
       vec2 uv = vec2(0.5 + atan(d.x, -d.z) * 0.15915494, 1.0 - acos(clamp(d.y, -1.0, 1.0)) * 0.31830989);
-      vec2 u2 = vec2(fract(uv.x + 0.5), uv.y);                       // same coordinate without the seam, for mip selection
+      vec2 u2 = vec2(fract(uv.x + 0.5), uv.y);
       vec2 gx = dFdx(uv), gy = dFdy(uv), gx2 = dFdx(u2), gy2 = dFdy(u2);
       if (abs(gx2.x) < abs(gx.x)) gx.x = gx2.x; if (abs(gy2.x) < abs(gy.x)) gy.x = gy2.x;
-      gl_FragColor = vec4(textureGrad(map, uv, gx, gy).rgb, opacity); }`,
-  side: THREE.DoubleSide,
+      gl_FragColor = vec4(textureGrad(map, uv, gx, gy).rgb * opacity, opacity); }`,
+  transparent: true, depthTest: false, depthWrite: false, side: THREE.BackSide,
+  blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
 });
-function makeSlot() {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NV * 3), 3)); g.setIndex(new THREE.BufferAttribute(IDX, 1));
-  const mesh = new THREE.Mesh(g, photoMat()); mesh.frustumCulled = false; mesh.visible = false; scene.add(mesh);
-  return { mesh, i: -1, show(i, e) {
-    this.i = i; g.attributes.position.array.set(e.pos); g.attributes.position.needsUpdate = true;
-    mesh.material.uniforms.map.value = e.map; mesh.position.copy(WP[i].p); mesh.material.uniforms.center.value.copy(WP[i].p);
-  } };
-}
-const slotA = makeSlot(), slotB = makeSlot();       // A: the stop you are at / leaving; B: the stop you are going to
-const bDepthMat = photoMat(); bDepthMat.colorWrite = false; bDepthMat.polygonOffset = true; bDepthMat.polygonOffsetFactor = 1; bDepthMat.polygonOffsetUnits = 4;   // same shader as the colour pass, pushed back a hair: no z-fighting
-const bDepth = new THREE.Mesh(slotB.mesh.geometry, bDepthMat);
-bDepth.frustumCulled = false; bDepth.renderOrder = 1; bDepth.onBeforeRender = r => r.clearDepth();
-slotB.mesh.add(bDepth); slotB.mesh.renderOrder = 2;
-function photoFlags(splat) {   // splat: photo floats over the 3D scan (ghost mode); else photos are the whole picture
-  const a = slotA.mesh.material;
-  a.transparent = splat; a.depthTest = !splat; a.depthWrite = !splat; slotA.mesh.renderOrder = splat ? 10 : 0; a.needsUpdate = true;
-  const b = slotB.mesh.material; b.transparent = true; b.depthWrite = false; b.needsUpdate = true;
-}
-photoFlags(false);
+const photo = new THREE.Mesh(new THREE.SphereGeometry(50, 96, 48), photoMat);
+photo.renderOrder = 10; photo.frustumCulled = false; photo.visible = false; scene.add(photo);
 const texOpts = t => { t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = ANISO; t.needsUpdate = true; return t; };
 async function loadImg(url) {
   const img = new Image(); img.decoding = 'async'; img.src = url; await img.decode();
   if (img.naturalWidth <= MAXTEX) return texOpts(new THREE.Texture(img));
-  const c = document.createElement('canvas'); c.width = MAXTEX; c.height = MAXTEX / 2;   // device cannot hold the full size
+  const c = document.createElement('canvas'); c.width = MAXTEX; c.height = MAXTEX / 2;
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   return texOpts(new THREE.CanvasTexture(c));
 }
-const cache = new Map(), CACHE_MAX = MOBILE ? 5 : 7;
+const cache = new Map(), CACHE_MAX = MOBILE ? 3 : 5;
+let photoOn = false, photoA = 0, photoI = -1;
 function getPano(i) {
   if (cache.has(i)) { const e = cache.get(i); cache.delete(i); cache.set(i, e); return e; }
-  const n = String(i).padStart(3, '0');
   const e = { ready: false };
-  const dep = tour.depth ? loadDepth(tour.depth.replace('{i}', n)).catch(() => nodePositions(null)) : Promise.resolve(nodePositions(null));
-  e.p = Promise.all([loadImg(PANO_DIR.replace('{i}', n)), dep]).then(([map, pos]) => { e.map = map; e.pos = pos; renderer.initTexture(map); e.ready = true; }).catch(() => { e.failed = true; });
+  e.p = loadImg(PANO_DIR.replace('{i}', String(i).padStart(3, '0'))).then(map => { e.map = map; e.ready = true; }).catch(() => { e.failed = true; });
   cache.set(i, e);
-  for (const [k, old] of cache) {
-    if (cache.size <= CACHE_MAX) break;
-    if (k === slotA.i || k === slotB.i || k === cur || (fly && k === fly.to)) continue;
-    cache.delete(k); old.map?.dispose();
-  }
+  for (const [k, old] of cache) { if (cache.size <= CACHE_MAX) break; if (k === photoI || k === i) continue; cache.delete(k); old.map?.dispose(); }
   return e;
 }
-let gAmt = 0, ghostK = 0, layerA = 1, dollScan = false, splatOnly = false;
+function setPhoto(on) {
+  if (on === photoOn) return;
+  if (on) {
+    stopTour(); showCursor(-1);
+    const n = nearestStop(pos.x, pos.z, pos.y), w = WP[n], e = getPano(n);
+    const show = () => { photoOn = true; photoI = n; pos.copy(w.p); document.body.classList.add('photo'); e.p.then(() => { if (photoI === n && e.map) { photoMat.uniforms.map.value = e.map; photo.position.copy(w.p); } }); };
+    if (Math.hypot(w.p.x - pos.x, w.p.z - pos.z) > 0.05) { glideTo(w.p.x, w.p.z, { onEnd: show, photo: true }); toast('Going to the nearest photo spot'); }
+    else show();
+  } else { photoOn = false; document.body.classList.remove('photo'); }
+  $('bPhoto').classList.toggle('on', on);
+}
+$('bPhoto').onclick = () => setPhoto(!photoOn && !pendingPhoto());
+const pendingPhoto = () => !!(glide && glide.onEnd && !photoOn && glide.photo);
 
-// ---------- navigation circle: appears where you point / touch, snapped to a reachable stop ----------
-const mkMat = o => new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: o, depthTest: false, depthWrite: false });
-// One thin ring, as in the original office viewer: it sits on the floor under the pointer (faint while hovering),
-// brightens on click and slides to the stop you are walking to. Hidden when no stop can be reached there.
-const cursor = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.14, 48), mkMat(0));
+// ---------- navigation ring: on the floor where you point / touch ----------
+const cursor = new THREE.Mesh(new THREE.RingGeometry(0.11, 0.15, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false, depthWrite: false }));
 cursor.renderOrder = 20; cursor.rotation.x = -Math.PI / 2; cursor.visible = false; cursor.frustumCulled = false; scene.add(cursor);
-let target = -1, cursorA = 0, cursorWant = 0, lastHit = null;
+let cursorA = 0, cursorWant = 0, target = null;
 const cursorGoal = new THREE.Vector3();
 const ray = new THREE.Raycaster();
 const ndc = (x, y) => new THREE.Vector2(x / innerWidth * 2 - 1, -y / innerHeight * 2 + 1);
-// The stops you can go to from here: those in line of sight (precomputed against the walls of the floor plan).
-function reachable() { const here = WP[free ? nearestWP(pos) : cur]; return here.nb.map(j => WP[j]).concat(free ? [here] : []); }
-function pickTarget(x, y) {
-  ray.setFromCamera(ndc(x, y), camera);
-  const o = ray.ray.origin, d = ray.ray.direction, cand = reachable();
-  if (!cand.length) return -1;
-  const dirYaw = Math.atan2(-d.x, -d.z);
-  let best = -1, bs = 1e9; lastHit = null;
-  if (d.y < -0.04) {   // pointing at the floor: the stop closest to that floor point
-    const fl = WP[cur].floor, t = (fl - o.y) / d.y, hit = o.clone().addScaledVector(d, Math.min(t, 40));
-    lastHit = hit.clone(); lastHit.y = fl + 0.02;
-    const dist = Math.hypot(hit.x - pos.x, hit.z - pos.z);
-    for (const w of cand) {
-      const e = Math.hypot(w.p.x - hit.x, w.p.z - hit.z) + Math.abs(w.floor - fl) * 0.8;
-      const ang = Math.abs(wrap(Math.atan2(-(w.p.x - pos.x), -(w.p.z - pos.z)) - dirYaw));
-      if (ang > 0.6 || e > Math.max(1.6, dist * 0.35)) continue;
-      if (e + ang < bs) { bs = e + ang; best = w.i; }
-    }
-  } else {             // pointing at a wall, doorway or stairs above: the best stop in that direction
-    for (const w of cand) {
-      const v = new THREE.Vector3().subVectors(w.p, pos), hd = Math.hypot(v.x, v.z);
-      const ang = Math.abs(wrap(Math.atan2(-v.x, -v.z) - dirYaw)), va = Math.abs(Math.atan2(w.floor + 1.0 - o.y, Math.max(hd, 0.3)) - Math.asin(d.y));
-      if (ang > 0.35 || hd < 0.4) continue;
-      const s = ang * 3 + va + hd * 0.04;
-      if (s < bs) { bs = s; best = w.i; }
-    }
-  }
-  return best;
-}
-// the stop to step to when walking with keys / joystick in a direction (yaw)
-function pickDir(dirYaw) {
+const eyeAbove = () => WP[cur].p.y - WP[cur].floor - 1.5 + nav.eye;      // camera height above the floor here
+function pickStopDir(d) {   // pointing at a doorway or the stairs: the best stop in that direction
+  const dirYaw = Math.atan2(-d.x, -d.z), here = WP[nearestStop(pos.x, pos.z, pos.y)];
   let best = -1, bs = 1e9;
-  for (const w of reachable()) {
-    const v = new THREE.Vector3().subVectors(w.p, pos), hd = Math.hypot(v.x, v.z);
-    if (hd < 0.5) continue;
-    const ang = Math.abs(wrap(Math.atan2(-v.x, -v.z) - dirYaw));
-    if (ang > 0.6) continue;
-    const s = ang * 2.5 + Math.abs(hd - 1.4) * 0.35;
-    if (s < bs) { bs = s; best = w.i; }
+  for (const j of here.nb) {
+    const w = WP[j], v = new THREE.Vector3().subVectors(w.p, pos), hd = Math.hypot(v.x, v.z);
+    const ang = Math.abs(wrap(Math.atan2(-v.x, -v.z) - dirYaw)), va = Math.abs(Math.atan2(w.floor + 1.0 - pos.y, Math.max(hd, 0.3)) - Math.asin(d.y));
+    if (ang > 0.35 || hd < 0.5) continue;
+    const s = ang * 3 + va + hd * 0.04; if (s < bs) { bs = s; best = j; }
   }
   return best;
 }
-// mode 'hover': faint ring at the pointed floor spot; 'go': bright, sliding to the destination stop
-function showCursor(i, mode = 'hover') {
-  target = i;
-  if (i < 0) { cursorWant = 0; canvas.classList.remove('go'); return; }
-  const w = WP[i], dest = new THREE.Vector3(w.p.x, w.floor + 0.02, w.p.z);
-  const at = lastHit && lastHit.distanceTo(pos) < 14 ? lastHit : dest;
-  if (mode === 'go') { if (cursorA < 0.05) cursor.position.copy(at); cursorGoal.copy(dest); cursorWant = 0.95; }
-  else { cursor.position.copy(at); cursorGoal.copy(at); cursorWant = 0.45; }
+function pickWalk(x, y) {   // where a click / tap would take you: { x, z } or null
+  ray.setFromCamera(ndc(x, y), camera);
+  const o = ray.ray.origin, d = ray.ray.direction, L = WP[cur].level;
+  if (d.y < -0.05 && L !== 1) {
+    const fy = pos.y - eyeAbove() - (photoOn ? 0 : 0), t = (fy - o.y) / d.y, hx = o.x + d.x * t, hz = o.z + d.z * t;
+    if (Math.hypot(hx - pos.x, hz - pos.z) < 14 && canStand(hx, hz) && clearLine(L, pos.x, pos.z, hx, hz)) return { x: hx, z: hz, y: fy };
+  }
+  const s = pickStopDir(d); if (s >= 0) return { x: WP[s].p.x, z: WP[s].p.z, y: WP[s].floor, stop: s };
+  return null;
+}
+function showCursor(t, mode = 'hover') {
+  target = t;
+  if (!t) { cursorWant = 0; canvas.classList.remove('go'); return; }
+  const at = new THREE.Vector3(t.x, t.y + 0.02, t.z);
+  if (mode === 'go') { if (cursorA < 0.05) cursor.position.copy(at); cursorGoal.copy(at); cursorWant = 0.9; }
+  else { cursor.position.copy(at); cursorGoal.copy(at); cursorWant = 0.5; }
   canvas.classList.add('go');
 }
 
-// ---------- camera state and movement ----------
-let yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, fov = nav.fov, tFov = nav.fov;
-const pos = new THREE.Vector3();
-let fly = null, playing = false, playEnd = null, dwell = 0, cur = Math.min(WP.length - 1, +(P.get('wp') || tour.start || 0)), lastInput = performance.now(), free = false;
-let view = 'walk', dhAnim = null;
-const splatWalk = () => ghost && scanState === 2;
-function arrive(i) { cur = i; free = false; getPano(i); for (const j of [i + 1, i - 1, i + 2]) if (WP[j]) getPano(j); updateInfo(); }
-function goTo(i, opts = {}) {
-  if (view !== 'walk' || dhAnim) return;
-  i = Math.max(0, Math.min(WP.length - 1, i)); const w = WP[i];
-  const d = pos.distanceTo(w.p), far = opts.instant || d > 16 || (WP[cur].nb.indexOf(i) < 0 && Math.abs(i - cur) > 2 && d > 3);
-  getPano(i);
-  if (far) {   // not in sight: cut to it (the photo fades in) instead of flying through walls
-    pos.copy(w.p); if (opts.face !== false) yaw = tYaw = w.yaw;
-    fly = { cut: true, t: 0, dur: 0.45, to: i, wait: 0 }; cur = i; updateInfo(); return;
-  }
-  const dir = new THREE.Vector3().subVectors(w.p, pos); let y1 = tYaw;
-  const moveYaw = Math.atan2(-dir.x, -dir.z);
-  if (!opts.keep && (opts.face || (Math.hypot(dir.x, dir.z) > 0.3 && Math.abs(wrap(moveYaw - tYaw)) > 1.9))) y1 = tYaw + wrap(moveYaw - tYaw);
-  fly = { a: pos.clone(), b: w.p.clone(), t: 0, dur: Math.min(2.4, 0.55 + d * 0.2) / nav.speed, y0: tYaw, y1, to: i, wait: 0 };
-  cur = i; updateInfo();
+// ---------- moving: glide (click, map, tour) and free walking (keys, joystick) ----------
+let glide = null, playing = null, lastInput = performance.now();
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function glideTo(x, z, o = {}) {
+  const d = Math.hypot(x - pos.x, z - pos.z);
+  let y1 = tYaw; const my = Math.atan2(-(x - pos.x), -(z - pos.z));
+  if (d > 0.3 && (o.face || Math.abs(wrap(my - tYaw)) > 1.9)) y1 = tYaw + wrap(my - tYaw);
+  glide = { ax: pos.x, az: pos.z, bx: x, bz: z, t: 0, dur: Math.min(8, Math.max(0.35, d / (nav.speed * 1.35))), onEnd: o.onEnd, y0: tYaw, y1, photo: o.photo };
 }
-function nearestWP(p, level) { let b = 0, bd = 1e9; for (const w of WP) { if (level !== undefined && w.level !== level) continue; const d = w.p.distanceToSquared(p); if (d < bd) { bd = d; b = w.i; } } return b; }
-function togglePlay(on = !playing, end = null) {
-  if (view !== 'walk') on = false;
-  playing = on; playEnd = on ? end : null; dwell = 0; $('bPlay').classList.toggle('on', playing); $('bPlay').innerHTML = playing ? '&#10073;&#10073; Pause' : '&#9654; Tour';
-  if (playing) { toast('Guided tour: ' + areaOf(cur).name); if (free) goTo(nearestWP(pos)); }
+function teleport(i, face = true) {
+  const f = $('fade'); f.style.opacity = 1; glide = null;
+  setTimeout(() => { const w = WP[i]; pos.copy(w.p); if (face) yaw = tYaw = w.yaw; cur = i; updateInfo(); setTimeout(() => f.style.opacity = 0, 60); }, 190);
 }
-function stopAuto() { if (playing) togglePlay(false); }
-
-// ---------- ghost mode ----------
-function setGhost(on) {
-  ghost = on; const b = $('bGhost'); b.classList.toggle('on', on); b.querySelector('.t').textContent = on ? 'Ghost on' : 'Ghost off';
-  document.body.classList.toggle('free', on);
-  if (on) { if (scanState === 2) toast('Ghost mode on: the 3D scan shows while you move · walk freely with ' + (MOBILE ? 'the joystick' : 'W A S D')); ensureScan(); }
-  else { if (free) { const n = nearestWP(pos); free = false; goTo(n, { instant: true, face: false }); } toast('Ghost mode off: real photos all the way'); }
+function goStop(i, o = {}) {   // glide there through the 3D scan when it is in sight, else a quick fade
+  i = Math.max(0, Math.min(WP.length - 1, i)); const w = WP[i], L = WP[cur].level;
+  if (photoOn) setPhoto(false);
+  const d = Math.hypot(w.p.x - pos.x, w.p.z - pos.z), sameH = Math.abs(w.p.y - pos.y) < 1.2;
+  const sight = WP[nearestStop(pos.x, pos.z, pos.y)].nb.includes(i) || (sameH && L !== 1 && w.level === L && clearLine(L, pos.x, pos.z, w.p.x, w.p.z));
+  if (o.instant || d > 18 || (!sight && d > 1.5)) teleport(i, o.face !== false);
+  else glideTo(w.p.x, w.p.z, { face: o.face, onEnd: o.onEnd });
 }
-$('bGhost').onclick = () => setGhost(!ghost);
-
-// ---------- speed ----------
-const SPEEDS = [0.5, 1, 1.5, 2];
-function speedLabel() { $('bSpeed').innerHTML = (+nav.speed.toFixed(2)) + '&times;'; }
-$('bSpeed').onclick = () => { const k = SPEEDS.findIndex(s => s > nav.speed + 0.01); nav.speed = SPEEDS[k < 0 ? 0 : k]; speedLabel(); store.set('office31Nav', nav); buildSettings(); toast('Move speed ' + nav.speed + '×'); };
+// guided walk: from stop to stop, gliding through the scan
+function playRoute(list, label) {
+  stopTour(); if (photoOn) setPhoto(false);
+  playing = { list, k: 0, wait: 0 }; $('bPlay').classList.add('on'); $('bPlay').innerHTML = '&#10073;&#10073;<span class="t"> Pause</span>';
+  if (label) toast(label);
+}
+function stopTour() { if (!playing) return; playing = null; glide = null; $('bPlay').classList.remove('on'); $('bPlay').innerHTML = '&#9654;<span class="t"> Tour</span>'; }
+function togglePlay() {
+  if (playing) { stopTour(); return; }
+  const s = nearestStop(pos.x, pos.z, pos.y), list = [];
+  for (let i = s; i < WP.length; i += 2) list.push(i);
+  if (list.length < 2) for (let i = 0; i < WP.length; i += 2) list.push(i);
+  playRoute(list, 'Guided walk: ' + areaOf(s).name);
+}
+$('bPlay').onclick = () => togglePlay();
+$('bPrev').onclick = () => { stopTour(); goStop(nearestStop(pos.x, pos.z, pos.y) - 2, { face: true }); };
+$('bNext').onclick = () => { stopTour(); goStop(nearestStop(pos.x, pos.z, pos.y) + 2, { face: true }); };
+const SPEEDS = [0.7, 1.3, 2, 3];
+function speedLabel() { $('bSpeed').innerHTML = (+(nav.speed / 1.3).toFixed(1)) + '&times;'; }
+$('bSpeed').onclick = () => { const k = SPEEDS.findIndex(s => s > nav.speed + 0.01); nav.speed = SPEEDS[k < 0 ? 0 : k]; speedLabel(); store.set('office31Walk', nav); buildSettings(); toast('Walking speed ' + nav.speed.toFixed(1) + ' m/s'); };
 speedLabel();
 
 // ---------- floor map: 2D plan, 2.5D stacked floors, 3D ----------
@@ -471,10 +454,11 @@ const mapRect = L => PLANBY[L] || LEVELS[L];
 let mapLevel = 0, mapAuto = true, mapDirty = true, mapXf = null, mapMode = P.get('map') || store.get('office31Map', { m: '25d' }).m;
 const ROT = tour.mapRot || 0;
 const LVC = ['126,196,255', '255,207,90', '98,220,160'];
-const LRECT = LEVELS.map((l, L) => {   // area actually walked on each level (+ margin)
+const LRECT = LEVELS.map((l, L) => {
   const ws = WP.filter(w => w.level === L), m = L === 1 ? 1.2 : 2.5;
   return { x0: Math.min(...ws.map(w => w.p.x)) - m, x1: Math.max(...ws.map(w => w.p.x)) + m, z0: Math.min(...ws.map(w => w.p.z)) - m, z1: Math.max(...ws.map(w => w.p.z)) + m, floor: L === 1 ? null : l.floor };
 });
+let isoKey = '';
 function sizeMap() {
   const card = $('mapcard'), small = MOBILE && Math.min(innerWidth, innerHeight) < 520 && !card.classList.contains('big');
   card.classList.toggle('small', small);
@@ -482,7 +466,7 @@ function sizeMap() {
   mapC.width = mapC.height = Math.round(css * Math.min(devicePixelRatio, 2)); mapDirty = true; isoKey = '';
 }
 const sect = $('section');
-LEVELS.forEach((l, k) => {   // top floor first, like a building section
+LEVELS.forEach((l, k) => {
   const b = document.createElement('button'); b.innerHTML = l.name.replace('Level ', 'L');
   if (/stair/i.test(l.name)) b.classList.add('stairs');
   b.title = l.name; b.onclick = () => { mapLevel = k; mapAuto = false; mapDirty = true; };
@@ -502,9 +486,9 @@ function mapTransform(L) {
   const W = mapC.width, span = Math.max(maxx - minx, maxz - minz) + 2 * (L === 1 ? 1.5 : 2.5), k = W / span;
   return new DOMMatrix().translateSelf(W / 2, W / 2).scaleSelf(k, k).translateSelf(-(minx + maxx) / 2, -(minz + maxz) / 2).rotateSelf(ROT * 180 / Math.PI);
 }
-const floorUnder = () => pos.y - (WP[cur].p.y - WP[cur].floor);
+const floorUnder = () => pos.y - eyeAbove() - 1.5 + 1.5;
 function draw2D() {
-  const W = mapC.width, L = mapLevel, lv = LEVELS[L];
+  const W = mapC.width, L = mapLevel;
   mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, W, W);
   const xf = mapTransform(L); mapXf = xf; mctx.setTransform(xf);
   const m = 1 / Math.hypot(xf.a, xf.b);
@@ -513,14 +497,9 @@ function draw2D() {
   mctx.beginPath(); let pen = false;
   for (const w of WP) { if (w.level !== L) { pen = false; continue; } pen ? mctx.lineTo(w.p.x, w.p.z) : mctx.moveTo(w.p.x, w.p.z); pen = true; }
   mctx.stroke();
-  for (const w of WP) if (w.level === L) { mctx.fillStyle = 'rgba(255,255,255,.7)'; mctx.beginPath(); mctx.arc(w.p.x, w.p.z, 1.7 * m, 0, 7); mctx.fill(); }
   const labels = [];
   for (const mk of MARKERS) if (mk.level === L) labels.push({ q: new DOMPoint(mk.p[0], mk.p[2]), t: mk.label, c: mk.kind === 'lift' ? '#62dca0' : '#ffcf5a' });
-  for (let i = 1; i < WP.length; i++) if (WP[i].level !== WP[i - 1].level) {
-    const w = WP[i].level === L ? WP[i] : WP[i - 1].level === L ? WP[i - 1] : null;
-    if (w && labels.every(o => Math.hypot(o.q.x - w.p.x, o.q.y - w.p.z) > 2.5)) labels.push({ q: new DOMPoint(w.p.x, w.p.z), t: L === 1 ? (WP[i].level === 1 ? 'from ' : 'to ') + LEVELS[WP[i].level === 1 ? WP[i - 1].level : WP[i].level].name : 'Stairs', c: '#ffcf5a' });
-  }
-  if (WP[cur].level === L || free) {
+  if (WP[cur].level === L) {
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw), half = Math.min(1.2, camera.fov * Math.PI / 360 * camera.aspect * 0.8), R = 34 * m;
     mctx.fillStyle = 'rgba(61,139,253,.35)'; mctx.beginPath(); mctx.moveTo(pos.x, pos.z);
     const a0 = Math.atan2(fz, fx); mctx.arc(pos.x, pos.z, R, a0 - half, a0 + half); mctx.closePath(); mctx.fill();
@@ -529,10 +508,8 @@ function draw2D() {
   mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.font = `600 ${Math.round(W / 21)}px system-ui`;
   for (const o of labels) { const s = xf.transformPoint(o.q); mctx.fillStyle = o.c; mctx.beginPath(); mctx.arc(s.x, s.y, W / 60, 0, 7); mctx.fill(); mctx.fillText(o.t, s.x + W / 40, s.y + W / 70); }
 }
-// 2.5D: the floors as tilted plates stacked at their real heights (vertically stretched so they separate),
-// the staircase as a 3D line between them, the lifts as a dashed shaft. Drag to turn it.
 const ISO_T = 0.42, ISO_V = 2.7;
-let isoAz = P.get('isoaz') !== null ? +P.get('isoaz') : -ROT + 0.62, isoKey = '', isoF = null;
+let isoAz = P.get('isoaz') !== null ? +P.get('isoaz') : -ROT + 0.62, isoF = null;
 function isoRaw(x, y, z) { const c = Math.cos(isoAz), s = Math.sin(isoAz); return [x * c - z * s, (x * s + z * c) * ISO_T - y * ISO_V]; }
 function isoFit() {
   const key = isoAz.toFixed(4) + ':' + mapC.width; if (key === isoKey) return; isoKey = key;
@@ -550,11 +527,6 @@ function draw25D() {
   const W = mapC.width, k = isoF.k, here = WP[cur].level, u = W / 240;
   mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, W, W);
   mctx.lineJoin = 'round'; mctx.lineCap = 'round';
-  const pathAt = (L, style, width) => {
-    mctx.strokeStyle = style; mctx.lineWidth = width; mctx.beginPath(); let pen = false;
-    for (const w of WP) { if (w.level !== L) { pen = false; continue; } const [x, y] = isoPt(w.p.x, w.floor, w.p.z); pen ? mctx.lineTo(x, y) : mctx.moveTo(x, y); pen = true; }
-    mctx.stroke();
-  };
   const plate = L => {
     const r = LRECT[L], lv = LEVELS[L], act = L === here, foc = L === mapLevel && !mapAuto;
     mctx.save(); mctx.setTransform(...planXf(r.floor));
@@ -565,20 +537,14 @@ function draw25D() {
     mctx.restore();
     mctx.lineWidth = (act || foc ? 2.2 : 1.2) * u / k; mctx.strokeStyle = `rgba(${LVC[L]},${act || foc ? 0.95 : 0.55})`; mctx.stroke();
     mctx.restore();
-    pathAt(L, `rgba(${LVC[L]},${act ? 0.75 : 0.45})`, 1.8 * u);
-    mctx.fillStyle = act ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.35)';
-    for (const w of WP) if (w.level === L) { const [x, y] = isoPt(w.p.x, w.floor, w.p.z); mctx.beginPath(); mctx.arc(x, y, 1.3 * u, 0, 7); mctx.fill(); }
-    // name at the plate's left-most corner
     let best = null; for (const [x, z] of [[r.x0, r.z0], [r.x1, r.z0], [r.x0, r.z1], [r.x1, r.z1]]) { const q = isoPt(x, r.floor, z); if (!best || q[0] < best[0]) best = q; }
     mctx.font = `650 ${Math.round(11.5 * u)}px system-ui`; mctx.fillStyle = `rgb(${LVC[L]})`;
     mctx.fillText(lv.name, Math.max(4 * u, best[0]), best[1] - 6 * u);
   };
   plate(2);
-  // staircase: a shaft outline and the walked route down it
   const sr = LRECT[1], f3 = LEVELS[0].floor, f1 = LEVELS[2].floor;
   mctx.strokeStyle = 'rgba(255,207,90,.28)'; mctx.lineWidth = 1 * u; mctx.setLineDash([3 * u, 3 * u]);
   for (const [x, z] of [[sr.x0, sr.z0], [sr.x1, sr.z0], [sr.x0, sr.z1], [sr.x1, sr.z1]]) { const a = isoPt(x, f1, z), b = isoPt(x, f3, z); mctx.beginPath(); mctx.moveTo(...a); mctx.lineTo(...b); mctx.stroke(); }
-  // lifts: dashed shaft between the two lift lobbies
   const lifts = MARKERS.filter(m => m.kind === 'lift');
   if (lifts.length >= 2) {
     const a = lifts.find(m => m.level === 0), b = lifts.find(m => m.level === 2);
@@ -586,19 +552,17 @@ function draw25D() {
       mctx.setLineDash([]); mctx.font = `650 ${Math.round(10.5 * u)}px system-ui`; mctx.fillStyle = 'rgb(98,220,160)'; mctx.fillText('Lifts', (p[0] + q[0]) / 2 + 5 * u, (p[1] + q[1]) / 2); }
   }
   mctx.setLineDash([]);
-  // the stair route, including the stop before and after it
   mctx.strokeStyle = 'rgba(255,207,90,.95)'; mctx.lineWidth = 2.6 * u; mctx.beginPath(); let pen = false, mid = null;
   for (const w of WP) {
-    const near = w.level === 1 || (WP[w.i + 1] && WP[w.i + 1].level === 1) || (WP[w.i - 1] && WP[w.i - 1].level === 1);
-    if (!near) { pen = false; continue; }
+    const nr = w.level === 1 || (WP[w.i + 1] && WP[w.i + 1].level === 1) || (WP[w.i - 1] && WP[w.i - 1].level === 1);
+    if (!nr) { pen = false; continue; }
     const [x, y] = isoPt(w.p.x, w.floor, w.p.z); pen ? mctx.lineTo(x, y) : mctx.moveTo(x, y); pen = true;
     if (w.level === 1 && !mid && Math.abs(w.floor - (f3 + f1) / 2) < 1.2) mid = [x, y];
   }
   mctx.stroke();
   if (mid) { mctx.font = `650 ${Math.round(10.5 * u)}px system-ui`; mctx.fillStyle = 'rgb(255,207,90)'; mctx.fillText('Stairs', mid[0] + 7 * u, mid[1]); }
   plate(0);
-  // you are here: a pin standing on the floor, with the view cone on the plate
-  const fy = floorUnder(), [px, py] = isoPt(pos.x, fy, pos.z);
+  const fy = pos.y - eyeAbove(), [px, py] = isoPt(pos.x, fy, pos.z);
   mctx.save(); mctx.setTransform(...planXf(fy));
   const half = Math.min(1.2, camera.fov * Math.PI / 360 * camera.aspect * 0.8), R = 30 * u / k, a0 = Math.atan2(-Math.cos(yaw), -Math.sin(yaw));
   mctx.fillStyle = 'rgba(61,139,253,.45)'; mctx.beginPath(); mctx.moveTo(pos.x, pos.z); mctx.arc(pos.x, pos.z, R, a0 - half, a0 + half); mctx.closePath(); mctx.fill();
@@ -628,7 +592,7 @@ mapC.addEventListener('pointerup', e => {
     for (const w of WP) { const [x, y] = isoPt(w.p.x, w.floor, w.p.z), d = (x - sx) ** 2 + (y - sy) ** 2; if (d < bd) { bd = d; b = w.i; } }
     if (bd > (mapC.width / 9) ** 2) b = -1;
   }
-  if (b >= 0) { stopAuto(); mapAuto = true; goTo(b); }
+  if (b >= 0) { stopTour(); mapAuto = true; goStop(b); }
 });
 mapC.addEventListener('pointercancel', () => mapPtr = null);
 
@@ -639,20 +603,21 @@ AREAS.forEach((a, k) => {
   const lv = WP[a.wp].level;
   if (lv !== lastLv) { const h = document.createElement('div'); h.className = 'lv'; h.textContent = LEVELS[lv].name; areasEl.appendChild(h); lastLv = lv; }
   const b = document.createElement('button'); b.textContent = a.name; b.dataset.k = k;
-  b.onclick = () => { stopAuto(); goTo(a.wp, { face: true }); areasEl.style.display = 'none'; };
+  b.onclick = () => { stopTour(); goStop(a.wp, { face: true }); areasEl.style.display = 'none'; };
   areasEl.appendChild(b);
 });
-function closePanels(except) { if (except !== 'areas') areasEl.style.display = 'none'; if (except !== 'set') $('setp').style.display = 'none'; $('bSet').classList.toggle('on', except === 'set' && $('setp').style.display === 'block'); }
+function closePanels(except) { if (except !== 'areas') areasEl.style.display = 'none'; if (except !== 'set') { $('setp').style.display = 'none'; $('bSet').classList.remove('on'); } }
 $('bAreas').onclick = () => { const open = areasEl.style.display !== 'flex'; closePanels('areas'); areasEl.style.display = open ? 'flex' : 'none'; };
+let lastArea = null;
 function updateInfo() {
   const a = areaOf(cur), L = LEVELS[WP[cur].level].name;
   $('where').innerHTML = (a.name === L ? '' : a.name + ' · ') + '<small>' + L + '</small>';
-  [...areasEl.querySelectorAll('button')].forEach(b => b.classList.toggle('on', AREAS[+b.dataset.k] === a));
+  if (a !== lastArea) { [...areasEl.querySelectorAll('button')].forEach(b => b.classList.toggle('on', AREAS[+b.dataset.k] === a)); lastArea = a; }
   if (mapAuto) mapLevel = WP[cur].level;
   mapDirty = true;
 }
 
-// ---------- settings panel: navigation and picture ----------
+// ---------- settings panel ----------
 function slider(parent, o, obj, onChange) {
   const row = document.createElement('label'), span = document.createElement('span'), inp = document.createElement('input'), val = document.createElement('i');
   span.textContent = o.l; inp.type = 'range'; inp.min = o.min; inp.max = o.max; inp.step = o.st; inp.value = obj[o.k]; val.textContent = o.f(+obj[o.k]);
@@ -661,21 +626,19 @@ function slider(parent, o, obj, onChange) {
 }
 function buildSettings() {
   const nb = $('navBody'); nb.innerHTML = '';
-  const saveNav = k => { store.set('office31Nav', nav); if (k === 'fov') tFov = nav.fov; if (k === 'speed') speedLabel(); };
+  const saveNav = k => { store.set('office31Walk', nav); if (k === 'fov') tFov = nav.fov; if (k === 'speed') speedLabel(); };
   for (const o of [
-    { k: 'speed', l: 'Move speed', min: 0.4, max: 2.5, st: 0.05, f: v => v.toFixed(2) + '×' },
-    { k: 'dwell', l: 'Tour: pause at each stop', min: 0.5, max: 6, st: 0.1, f: v => v.toFixed(1) + ' s' },
+    { k: 'speed', l: 'Walking speed', min: 0.4, max: 3.5, st: 0.05, f: v => v.toFixed(2) + ' m/s' },
+    { k: 'eye', l: 'Eye height', min: 1.1, max: 1.9, st: 0.01, f: v => v.toFixed(2) + ' m' },
     { k: 'fov', l: 'Field of view', min: 40, max: 100, st: 1, f: v => Math.round(v) + '°' },
     { k: 'sens', l: 'Look sensitivity', min: 0.3, max: 2.5, st: 0.05, f: v => v.toFixed(2) + '×' },
+    { k: 'dwell', l: 'Tour: pause at each stop', min: 0, max: 4, st: 0.1, f: v => v.toFixed(1) + ' s' },
   ]) slider(nb, o, nav, saveNav);
   const ck = document.createElement('label'); ck.className = 'chk';
   const ci = document.createElement('input'); ci.type = 'checkbox'; ci.checked = nav.spin; ci.onchange = () => { nav.spin = ci.checked; saveNav('spin'); };
   ck.append(ci, document.createTextNode('Turn slowly when idle (for a big screen)')); nb.append(ck);
-  const gk = document.createElement('label'); gk.className = 'chk';
-  const gi = document.createElement('input'); gi.type = 'checkbox'; gi.checked = ghost; gi.onchange = () => setGhost(gi.checked);
-  gk.append(gi, document.createTextNode('Ghost mode: show the 3D scan while moving')); nb.append(gk);
   const rs = document.createElement('div'); rs.className = 'row'; const rb = document.createElement('button'); rb.textContent = 'Reset navigation';
-  rb.onclick = () => { Object.assign(nav, NAV_DEFAULT); tFov = nav.fov; speedLabel(); store.set('office31Nav', nav); buildSettings(); }; rs.append(rb); nb.append(rs);
+  rb.onclick = () => { Object.assign(nav, NAV_DEFAULT); tFov = nav.fov; speedLabel(); store.set('office31Walk', nav); buildSettings(); }; rs.append(rb); nb.append(rs);
   const pb = $('picBody'); pb.innerHTML = '';
   const pre = document.createElement('div'); pre.className = 'row';
   for (const name in PRESETS) { const b = document.createElement('button'); b.textContent = name; b.classList.toggle('on', Object.keys(PRESETS[name]).every(k => Math.abs(PRESETS[name][k] - look[k]) < 1e-3)); b.onclick = () => { Object.assign(look, PRESETS[name]); applyLook(); buildSettings(); }; pre.append(b); }
@@ -698,35 +661,35 @@ $('bSet').onclick = () => { const open = $('setp').style.display !== 'block'; cl
 $('bFull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => toast('Full screen is not available here')); };
 if (!document.fullscreenEnabled) $('bFull').style.display = 'none';
 $('bShare').onclick = () => {
-  const u = new URL(location.href); u.search = ''; u.searchParams.set('wp', cur); u.searchParams.set('yaw', Math.round(THREE.MathUtils.radToDeg(wrap(yaw)))); if (ghost) u.searchParams.set('ghost', '1');
+  const u = new URL(location.href); u.search = '';
+  u.searchParams.set('x', pos.x.toFixed(2)); u.searchParams.set('z', pos.z.toFixed(2)); u.searchParams.set('lv', WP[cur].level); u.searchParams.set('yaw', Math.round(THREE.MathUtils.radToDeg(wrap(yaw))));
+  if (photoOn) u.searchParams.set('photo', '1');
   navigator.clipboard?.writeText(u.href).then(() => toast('Link to this view copied'), () => toast(u.href));
 };
 
-// ---------- picture: grade + sharpening pass (as in the original office viewer) ----------
-const rt = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: true });    // photos, ring
+// ---------- picture: composite + sharpening + grade (one full-screen pass) ----------
+const rt = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: true });    // photo, ring
 const rtU = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: true });   // underneath: 3D scan / 3D floors
 const gradeMat = new THREE.ShaderMaterial({
   uniforms: { tex: { value: rt.texture }, under: { value: rtU.texture }, px: { value: new THREE.Vector2() }, amount: { value: 0 }, contrast: { value: 1 }, saturation: { value: 1 }, bright: { value: 1 }, blacks: { value: 0 },
-    layerA: { value: 1 }, useUnder: { value: 0 }, ghostK: { value: 0 }, ghostOver: { value: 0 }, bg: { value: new THREE.Vector3(0x10 / 255, 0x14 / 255, 0x18 / 255) } },
+    useUnder: { value: 0 }, overlay: { value: OVERLAY ? 1 : 0 }, bg: { value: new THREE.Vector3(0x10 / 255, 0x14 / 255, 0x18 / 255) } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-  fragmentShader: `uniform sampler2D tex, under; uniform vec2 px; uniform float amount, contrast, saturation, bright, blacks, layerA, useUnder, ghostK, ghostOver; uniform vec3 bg; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tex, under; uniform vec2 px; uniform float amount, contrast, saturation, bright, blacks, useUnder, overlay; uniform vec3 bg; varying vec2 vUv;
     vec3 grade(vec3 col) {
-      col = clamp((col - blacks) / (1.0 - blacks), 0.0, 1.0);                       // haze cut (black level)
-      col = pow(col, vec3(1.0 / bright));                                           // brightness as a mid-tone lift
-      col = mix(col, col * col * (3.0 - 2.0 * col), contrast - 1.0);                // contrast as an S-curve
+      col = clamp((col - blacks) / (1.0 - blacks), 0.0, 1.0);
+      col = pow(col, vec3(1.0 / bright));
+      col = mix(col, col * col * (3.0 - 2.0 * col), contrast - 1.0);
       float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
       return clamp(mix(vec3(luma), col, saturation), 0.0, 1.0); }
+    vec3 comp(vec2 uv) {   // photo / ring over the 3D scan over the background (all premultiplied)
+      vec4 p = texture2D(tex, uv); vec4 u = useUnder > 0.5 ? texture2D(under, uv) : vec4(0.0);
+      return p.rgb + (u.rgb + bg * (1.0 - u.a)) * (1.0 - p.a); }
     void main() {
-      vec4 c4 = texture2D(tex, vUv); vec3 c = c4.rgb;
-      vec3 n = texture2D(tex, vUv + vec2(0.0, px.y)).rgb, s = texture2D(tex, vUv - vec2(0.0, px.y)).rgb;
-      vec3 e = texture2D(tex, vUv + vec2(px.x, 0.0)).rgb, w = texture2D(tex, vUv - vec2(px.x, 0.0)).rgb;
+      if (overlay > 0.5 && useUnder < 0.5) {   // CesiumJS draws the scan underneath this canvas
+        vec4 p = texture2D(tex, vUv); gl_FragColor = vec4(grade(p.rgb / max(p.a, 0.001)) * p.a, p.a); return; }
+      vec3 c = comp(vUv), n = comp(vUv + vec2(0.0, px.y)), s = comp(vUv - vec2(0.0, px.y)), e = comp(vUv + vec2(px.x, 0.0)), w = comp(vUv - vec2(px.x, 0.0));
       vec3 lo = min(c, min(min(n, s), min(e, w))), hi = max(c, max(max(n, s), max(e, w)));
-      vec3 ph = clamp(c + amount * (4.0 * c - n - s - e - w), lo - 0.03, hi + 0.03);   // sharpen without halos (premultiplied photo)
-      float a = c4.a * layerA;
-      vec4 u4 = useUnder > 0.5 ? texture2D(under, vUv) : vec4(0.0);      // premultiplied, transparent where empty
-      vec3 col;
-      if (ghostOver > 0.5) col = u4.rgb * ghostK + (ph * layerA + bg * (1.0 - a)) * (1.0 - u4.a * ghostK);   // ghost: scan over the photo
-      else col = ph * layerA + (u4.rgb + bg * (1.0 - u4.a)) * (1.0 - a);                                  // 3D floors under the photo
+      vec3 col = clamp(c + amount * (4.0 * c - n - s - e - w), lo - 0.03, hi + 0.03);   // sharpen without halos
       gl_FragColor = vec4(grade(col), 1.0); }`,
   depthTest: false, depthWrite: false,
 });
@@ -745,39 +708,39 @@ function renderFrame() {
   gradeMat.uniforms.px.value.set(1 / bufSize.x, 1 / bufSize.y);
   const sparkOn = scanInThree() || dhMeshes.some(d => d.m.visible), under = sparkOn || dollScene.visible;
   if (under) {
-    renderer.setRenderTarget(rtU); renderer.clear();
-    renderer.autoClear = false;
-    if (dollScene.visible) renderer.render(dollScene, camera);          // floor photos, walls, stairs, lifts
-    if (sparkOn) renderer.render(splatScene, camera);                   // 3D scan (over the floor photos)
+    renderer.setRenderTarget(rtU); renderer.clear(); renderer.autoClear = false;
+    if (dollScene.visible) renderer.render(dollScene, camera);
+    if (sparkOn) renderer.render(splatScene, camera);
     if (dots.visible) { renderer.clearDepth(); renderer.render(dotScene, camera); }
     renderer.autoClear = true;
   }
-  renderer.setRenderTarget(rt); renderer.clear(); if (layerA > 0.002) renderer.render(scene, camera);
-  const u = gradeMat.uniforms; u.layerA.value = layerA; u.useUnder.value = under ? 1 : 0; u.ghostK.value = ghostK; u.ghostOver.value = ghostK > 0 && !dollScene.visible ? 1 : 0;
+  renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera);
+  gradeMat.uniforms.useUnder.value = under ? 1 : 0;
   renderer.setRenderTarget(null); renderer.render(fsScene, fsCam);
 }
 
-// ---------- labels in the view: lifts and stairs take you between floors ----------
+// ---------- labels in the view: lifts and stairs take you to the other floor ----------
 const hotEl = $('hot');
 const hots = MARKERS.filter(m => m.go !== undefined || m.route).map(m => {
   const b = document.createElement('button'); b.className = m.kind === 'lift' ? 'lift' : 'stair'; b.textContent = m.button || m.label;
-  b.onclick = () => { stopAuto();
-    if (m.route) { goTo(m.route[0], { instant: true }); togglePlay(true, m.route[1]); toast(m.toast || 'Taking the stairs'); }
-    else { goTo(m.go, { instant: true }); toast(m.toast || LEVELS[WP[m.go].level].name); } };
+  b.onclick = () => {
+    if (m.route) { const [a, z] = m.route, list = []; for (let i = a; a < z ? i <= z : i >= z; i += a < z ? 1 : -1) list.push(i); goStop(a, { face: true }); setTimeout(() => playRoute(list, m.toast || 'Taking the stairs'), 250); }
+    else { stopTour(); teleport(m.go); toast(m.toast || LEVELS[WP[m.go].level].name); }
+  };
   hotEl.appendChild(b); return { m, b, v: new THREE.Vector3(...m.p) };
 });
 function placeHots() {
   for (const h of hots) {
-    const d = h.v.distanceTo(pos), show = view === 'walk' && !dhAnim && h.m.level === WP[cur].level && d < 14 && !fly;
+    const d = h.v.distanceTo(pos), show = view === 'walk' && !dhAnim && h.m.level === WP[cur].level && d < 14 && !glide && !photoOn;
     let vis = false;
     if (show) { const s = h.v.clone().project(camera); if (s.z < 1 && Math.abs(s.x) < 0.95 && Math.abs(s.y) < 0.9) { vis = true; h.b.style.left = (s.x + 1) / 2 * innerWidth + 'px'; h.b.style.top = (1 - s.y) / 2 * innerHeight + 'px'; } }
     h.b.style.display = vis ? 'block' : 'none';
   }
 }
 
-// ---------- 3D floors (dollhouse): the scan from outside with the ceilings cut, one part per floor ----------
+// ---------- 3D floors (dollhouse): plan photos, walls, staircase, lift shaft; optional 3D scan ----------
 const DHS = tour.dollhouse;
-let dhP = null, dhFloor = 'all';
+let view = 'walk', dhAnim = null, dhP = null, dhFloor = 'all', dollScan = false;
 const dhMeshes = [];
 const orb = { target: new THREE.Vector3(), az: 0, el: 0.8, dist: 60 }, orbGoal = { target: new THREE.Vector3(), dist: 60 };
 const UP = new THREE.Vector3(0, 1, 0);
@@ -785,28 +748,45 @@ function ensureDoll() {
   if (dhP) return dhP;
   dhP = (async () => {
     const S = await sparkMod();
-    const bufs = await fetchFiles(DHS.parts, f => toast('Loading the 3D floors ' + Math.round(f * 100) + '%'));
+    const bufs = await fetchFiles(DHS.parts, f => toast('Loading the 3D scan of the floors ' + Math.round(f * 100) + '%'));
     for (let k = 0; k < DHS.parts.length; k++) {
       const m = new S.SplatMesh({ fileBytes: bufs[k], fileName: DHS.parts[k].f.split('/').pop() });
       await m.initialized; applyAlign(m); m.visible = false; splatScene.add(m); dhMeshes.push({ m, level: DHS.parts[k].level });
     }
-  })().catch(e => { dhP = null; toast('Could not load the 3D floors: ' + e.message); throw e; });
+  })().catch(e => { dhP = null; toast('Could not load the 3D scan of the floors'); throw e; });
   return dhP;
 }
 const floorShown = lv => dhFloor === 'all' || +dhFloor === lv;
 const F3 = LEVELS[0].floor, F1 = LEVELS[2].floor;
-let explode = 0, explodeGoal = 0;
+let explode = 0, explodeGoal = 0, ribbon = null, shaft = null;
 const offY = (lv, y, E = explode) => lv === 0 ? E : lv === 2 ? 0 : E * THREE.MathUtils.clamp((y - F1 - 0.3) / (F3 - F1 - 0.6), 0, 1);
-let ribbon = null, shaft = null;
+const dollParts = []; let dollBuilt = false;
+const dotGeo = new THREE.BufferGeometry();
+dotGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(WP.flatMap(w => [w.p.x, w.floor + 0.08, w.p.z])), 3));
+dotGeo.setAttribute('lv', new THREE.BufferAttribute(new Float32Array(WP.map(w => w.level)), 1));
+dotGeo.setAttribute('vid', new THREE.BufferAttribute(new Float32Array(WP.map(w => w.i)), 1));
+const dotMat = new THREE.ShaderMaterial({
+  uniforms: { show: { value: new THREE.Vector3(1, 1, 1) }, cur: { value: 0 }, hover: { value: -1 }, px: { value: renderer.getPixelRatio() } },
+  vertexShader: `attribute float lv, vid; uniform vec3 show; uniform float cur, hover, px; varying float vOn; varying vec3 vC;
+    void main(){ float on = lv < 0.5 ? show.x : (lv < 1.5 ? show.y : show.z);
+      vC = lv < 0.5 ? vec3(0.49, 0.77, 1.0) : (lv < 1.5 ? vec3(1.0, 0.81, 0.35) : vec3(0.38, 0.86, 0.63));
+      float me = abs(vid - cur) < 0.5 ? 1.0 : 0.0, hv = abs(vid - hover) < 0.5 ? 1.0 : 0.0;
+      if (me > 0.5) vC = vec3(0.24, 0.55, 0.99);
+      vOn = on; gl_PointSize = on > 0.5 ? (8.0 + 8.0 * me + 6.0 * hv) * px : 0.0;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `varying float vOn; varying vec3 vC;
+    void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d); if (r > 0.5 || vOn < 0.5) discard;
+      vec3 c = r < 0.3 ? vC : vec3(1.0); gl_FragColor = vec4(c * smoothstep(0.5, 0.4, r), smoothstep(0.5, 0.4, r)); }`,
+  transparent: true, depthTest: false, depthWrite: false,
+  blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+});
+const dots = new THREE.Points(dotGeo, dotMat); dots.renderOrder = 30; dots.visible = false; dots.frustumCulled = false; dotScene.add(dots);
 function applyExplode() {
   for (const o of dollParts) if (o.userData.baseY !== undefined) o.position.y = o.userData.baseY + offY(o.userData.level, o.userData.baseY);
   if (ribbon) { const a = ribbon.geometry.attributes.position, b = ribbon.userData.base; for (let k = 0; k < a.count; k++) a.setY(k, b[k] + offY(1, b[k])); a.needsUpdate = true; }
   if (shaft) { const h = F3 + 2.4 + explode - F1; shaft.scale.y = h / shaft.userData.h0; shaft.position.y = F1 + h / 2; }
   const dp = dotGeo.attributes.position; for (const w of WP) dp.setY(w.i, w.floor + 0.08 + offY(w.level, w.floor)); dp.needsUpdate = true;
 }
-// the 3D floors model: each floor a plate with its top-down photo, walls extruded from the scan, the staircase
-// as a ribbon at its real heights and the lift shaft joining the two lobbies
-const dollParts = []; let dollBuilt = false;
 function buildDoll() {
   if (dollBuilt) return; dollBuilt = true;
   dollScene.add(new THREE.AmbientLight(0xffffff, 2.2));
@@ -817,10 +797,10 @@ function buildDoll() {
     const am = p.alpha ? tl.load(p.alpha) : null;
     const g = new THREE.PlaneGeometry(p.x1 - p.x0, p.z1 - p.z0); g.rotateX(-Math.PI / 2);
     const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, alphaMap: am, transparent: !!am, alphaTest: am ? 0.02 : 0, side: THREE.DoubleSide, color: new THREE.Color(1.3, 1.3, 1.3) }));
-    m.position.set((p.x0 + p.x1) / 2, p.floor + 0.01, (p.z0 + p.z1) / 2); m.userData = { level: p.level, baseY: p.floor + 0.01 };   // floor photo: stays under the 3D scan too
+    m.position.set((p.x0 + p.x1) / 2, p.floor + 0.01, (p.z0 + p.z1) / 2); m.userData = { level: p.level, baseY: p.floor + 0.01 };
     dollScene.add(m); dollParts.push(m);
     const b0 = (tour.walls3d || {})[p.level] || [], b = [];
-    for (let k = 0; k < b0.length; k += 4) if (Math.max(b0[k + 2] - b0[k], b0[k + 3] - b0[k + 1]) >= 0.7) b.push(b0[k], b0[k + 1], b0[k + 2], b0[k + 3]);   // walls, not specks
+    for (let k = 0; k < b0.length; k += 4) if (Math.max(b0[k + 2] - b0[k], b0[k + 3] - b0[k + 1]) >= 0.7) b.push(b0[k], b0[k + 1], b0[k + 2], b0[k + 3]);
     const n = b.length / 4;
     if (n) {
       const bg = new THREE.BoxGeometry(1, 1, 1); bg.translate(0, 0.5, 0);
@@ -845,45 +825,23 @@ function buildDoll() {
   }
   const la = MARKERS.find(m => m.kind === 'lift' && m.level === 0), lb = MARKERS.find(m => m.kind === 'lift' && m.level === 2);
   if (la && lb) {
-    const f3 = LEVELS[0].floor, f1 = LEVELS[2].floor, h = f3 + 2.4 - f1, g = new THREE.BoxGeometry(1.8, h, 1.8);
+    const h = F3 + 2.4 - F1, g = new THREE.BoxGeometry(1.8, h, 1.8);
     const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x62dca0, transparent: true, opacity: 0.16, depthWrite: false }));
-    m.position.set((la.p[0] + lb.p[0]) / 2, f1 + h / 2, (la.p[2] + lb.p[2]) / 2);
+    m.position.set((la.p[0] + lb.p[0]) / 2, F1 + h / 2, (la.p[2] + lb.p[2]) / 2);
     m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: 0x62dca0 })));
     m.userData = { h0: h, allOnly: true }; dollScene.add(m); dollParts.push(m); shaft = m;
   }
 }
-const dotGeo = new THREE.BufferGeometry();
-dotGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(WP.flatMap(w => [w.p.x, w.floor + 0.08, w.p.z])), 3));
-dotGeo.setAttribute('lv', new THREE.BufferAttribute(new Float32Array(WP.map(w => w.level)), 1));
-dotGeo.setAttribute('vid', new THREE.BufferAttribute(new Float32Array(WP.map(w => w.i)), 1));
-const dotMat = new THREE.ShaderMaterial({
-  uniforms: { show: { value: new THREE.Vector3(1, 1, 1) }, cur: { value: 0 }, hover: { value: -1 }, px: { value: renderer.getPixelRatio() } },
-  vertexShader: `attribute float lv, vid; uniform vec3 show; uniform float cur, hover, px; varying float vOn; varying vec3 vC;
-    void main(){ float on = lv < 0.5 ? show.x : (lv < 1.5 ? show.y : show.z);
-      vC = lv < 0.5 ? vec3(0.49, 0.77, 1.0) : (lv < 1.5 ? vec3(1.0, 0.81, 0.35) : vec3(0.38, 0.86, 0.63));
-      float me = abs(vid - cur) < 0.5 ? 1.0 : 0.0, hv = abs(vid - hover) < 0.5 ? 1.0 : 0.0;
-      if (me > 0.5) vC = vec3(0.24, 0.55, 0.99);
-      vOn = on; gl_PointSize = on > 0.5 ? (8.0 + 8.0 * me + 6.0 * hv) * px : 0.0;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-  fragmentShader: `varying float vOn; varying vec3 vC;
-    void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d); if (r > 0.5 || vOn < 0.5) discard;
-      vec3 c = r < 0.3 ? vC : vec3(1.0); gl_FragColor = vec4(c, smoothstep(0.5, 0.4, r)); }`,
-  transparent: true, depthTest: false, depthWrite: false,
-});
-const dots = new THREE.Points(dotGeo, dotMat); dots.renderOrder = 30; dots.visible = false; dots.frustumCulled = false; dotScene.add(dots);
 const dhl = $('dhl'), dhLabels = [0, 1, 2].map(L => {
-  const ws = WP.filter(w => w.level === L), b = document.createElement('button');
+  const b = document.createElement('button');
   b.textContent = LEVELS[L].name; b.style.borderColor = `rgba(${LVC[L]},.8)`; b.style.color = `rgb(${LVC[L]})`;
   b.onclick = () => setDollFloor(String(L)); b.style.display = 'none'; dhl.appendChild(b);
-  const c = ws.reduce((a, w) => a.add(w.p), new THREE.Vector3()).multiplyScalar(1 / ws.length);
-  const top = L === 1 ? Math.max(...ws.map(w => w.floor)) : ws[0].floor;
-  return { b, L, v: new THREE.Vector3(c.x, L === 1 ? (LEVELS[0].floor + LEVELS[2].floor) / 2 : top + 3.0, c.z) };
+  return { b, L };
 });
 function fitOrbit() {
   const box = new THREE.Box3();
   for (const w of WP) if (floorShown(w.level)) { const y = w.floor + offY(w.level, w.floor, explodeGoal); box.expandByPoint(new THREE.Vector3(w.p.x, y, w.p.z)); box.expandByPoint(new THREE.Vector3(w.p.x, y + 2.2, w.p.z)); }
   box.expandByVector(new THREE.Vector3(2.5, 0, 2.5));
-  if (dhFloor === 'all') box.expandByPoint(new THREE.Vector3(box.max.x, F3 + 2.2 + explodeGoal, box.max.z));
   box.getCenter(orbGoal.target);
   const r = box.getSize(new THREE.Vector3()).length() / 2;
   orbGoal.dist = Math.max(dhFloor === 'all' ? 30 : 22, r / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * (camera.aspect < 1 ? 1.05 / camera.aspect : 0.74));
@@ -895,9 +853,9 @@ function setDollFloor(f) {
   fitOrbit();
 }
 for (const b of document.querySelectorAll('#dhbar [data-f]')) b.onclick = () => setDollFloor(b.dataset.f);
-async function openDoll(floor) {
+function openDoll(floor) {
   if (view === 'doll' || dhAnim) return;
-  stopAuto(); showCursor(-1); closePanels(); fly = null; free = false;
+  stopTour(); showCursor(-1); closePanels(); glide = null; if (photoOn) setPhoto(false);
   buildDoll();
   view = 'doll'; document.body.classList.add('doll');
   setDollFloor(floor ?? 'all');
@@ -907,16 +865,14 @@ async function openDoll(floor) {
 }
 function leaveDoll(i = cur) {
   if (view !== 'doll' || dhAnim) return;
-  const w = WP[i]; getPano(i);
-  const c = camera.position, yawT = w.yaw;   // land looking the way the walk went at that stop
-  explodeGoal = 0;
-  dhAnim = { t: 0, dur: 1.6, out: false, to: i, yaw: yawT, p: c.clone(), q: camera.quaternion.clone(), fov: camera.fov };
+  const w = WP[i]; explodeGoal = 0;
+  dhAnim = { t: 0, dur: 1.6, out: false, to: i, yaw: w.yaw, p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov };
   $('tip').style.display = 'none';
 }
-$('dhExit').onclick = () => leaveDoll(cur);
+$('dhExit').onclick = () => leaveDoll(nearestStop(pos.x, pos.z, pos.y));
 $('dhScan').onclick = async () => {
   dollScan = !dollScan; $('dhScan').classList.toggle('on', dollScan);
-  if (dollScan) { try { await ensureDoll(); toast('The 3D scan of the floors (Gaussian splats)'); } catch (e) { dollScan = false; $('dhScan').classList.remove('on'); } }
+  if (dollScan) { try { await ensureDoll(); } catch (e) { dollScan = false; $('dhScan').classList.remove('on'); } }
 };
 $('bDoll').onclick = () => openDoll();
 const orbPose = () => { const ce = Math.cos(orb.el); return new THREE.Vector3(orb.target.x + orb.dist * ce * Math.sin(orb.az), orb.target.y + orb.dist * Math.sin(orb.el), orb.target.z + orb.dist * ce * Math.cos(orb.az)); };
@@ -939,11 +895,11 @@ function dollFrame(dt) {
     camera.position.copy(orbPose()); camera.lookAt(orb.target);
   }
   for (const l of dhLabels) {
-    let scr = null;                     // floors: name at the plate's left-most corner on screen; stairs: half way down
+    let scr = null;
     for (const w of WP) if (w.level === l.L && (l.L !== 1 || Math.abs(w.floor - (F3 + F1) / 2) < 1.5)) { const q = new THREE.Vector3(w.p.x, w.floor + 1.6 + offY(w.level, w.floor), w.p.z).project(camera); if (q.z < 1 && (!scr || q.x < scr.x)) scr = q; }
-    const s = scr || l.v.clone().project(camera), on = view === 'doll' && !dhAnim && s.z < 1 && (dhFloor === 'all' || +dhFloor === l.L);
+    const on = view === 'doll' && !dhAnim && scr && floorShown(l.L);
     l.b.style.display = on ? 'block' : 'none';
-    if (on) { l.b.style.left = (s.x + 1) / 2 * innerWidth + 'px'; l.b.style.top = (1 - s.y) / 2 * innerHeight + 'px'; }
+    if (on) { l.b.style.left = (scr.x + 1) / 2 * innerWidth + 'px'; l.b.style.top = (1 - scr.y) / 2 * innerHeight + 'px'; }
   }
 }
 
@@ -952,17 +908,17 @@ const keys = new Set();
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   keys.add(e.code); lastInput = performance.now();
-  if (e.code === 'Escape') { if (view === 'doll') leaveDoll(cur); $('help').style.display = 'none'; closePanels(); $('mapcard').classList.remove('big'); sizeMap(); }
-  if (view !== 'walk') return;
+  if (e.code === 'Escape') { if (view === 'doll') leaveDoll(nearestStop(pos.x, pos.z, pos.y)); else if (photoOn) setPhoto(false); $('help').style.display = 'none'; closePanels(); if ($('mapcard').classList.contains('big')) { $('mapcard').classList.remove('big'); sizeMap(); } }
+  if (view !== 'walk' || dhAnim) return;
+  if (e.code === 'KeyF' && !e.repeat) setPhoto(!photoOn);
   if (e.code === 'KeyP') togglePlay();
-  if (e.code === 'Period') { stopAuto(); goTo(cur + 1, { face: true }); }
-  if (e.code === 'Comma') { stopAuto(); goTo(cur - 1, { face: true }); }
-  if (e.code === 'KeyG') setGhost(!ghost);
-  if (e.code === 'KeyF') openDoll();
+  if (e.code === 'Period') $('bNext').onclick();
+  if (e.code === 'Comma') $('bPrev').onclick();
+  if (e.code === 'KeyB') openDoll();
   if (e.code === 'KeyM') setMapMode(mapMode === '2d' ? '25d' : '2d');
   if (e.code === 'KeyL') $('bAreas').onclick();
-  if (e.code === 'KeyH') $('help').style.display = 'flex';
   if (e.code === 'KeyO') $('bSet').onclick();
+  if (e.code === 'KeyH') $('help').style.display = 'flex';
   if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
 });
 addEventListener('keyup', e => keys.delete(e.code));
@@ -971,19 +927,16 @@ const pointers = new Map(); let dragDist = 0, pinch0 = 0, downT = 0, mid0 = null
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); lastInput = performance.now();
-  if (pointers.size === 1) { dragDist = 0; downT = performance.now(); if (view === 'walk' && e.pointerType !== 'mouse') showCursor(pickTarget(e.clientX, e.clientY)); }
-  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); mid0 = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; showCursor(-1); }
+  if (pointers.size === 1) { dragDist = 0; downT = performance.now(); if (view === 'walk' && e.pointerType !== 'mouse' && !photoOn) showCursor(pickWalk(e.clientX, e.clientY)); }
+  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); mid0 = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; showCursor(null); }
   closePanels();
 });
-function orbitPan(dx, dy) {
-  const s = orb.dist * 0.0016, c = Math.cos(orb.az), n = Math.sin(orb.az);
-  orbGoal.target.x += (-dx * c - dy * n) * s; orbGoal.target.z += (dx * n - dy * c) * s;
-}
+function orbitPan(dx, dy) { const s = orb.dist * 0.0016, c = Math.cos(orb.az), n = Math.sin(orb.az); orbGoal.target.x += (-dx * c - dy * n) * s; orbGoal.target.z += (dx * n - dy * c) * s; }
 canvas.addEventListener('pointermove', e => {
   const p = pointers.get(e.pointerId);
   if (!p) {
     if (e.pointerType !== 'mouse') return;
-    if (view === 'walk' && !fly && !dhAnim) showCursor(pickTarget(e.clientX, e.clientY));
+    if (view === 'walk' && !glide && !dhAnim && !photoOn) showCursor(pickWalk(e.clientX, e.clientY));
     if (view === 'doll' && !dhAnim) { const d = pickDot(e.clientX, e.clientY); dotMat.uniforms.hover.value = d; const t = $('tip');
       if (d >= 0) { t.textContent = areaOf(d).name + ' · ' + LEVELS[WP[d].level].name; t.style.display = 'block'; t.style.left = e.clientX + 14 + 'px'; t.style.top = e.clientY + 10 + 'px'; canvas.style.cursor = 'pointer'; }
       else { t.style.display = 'none'; canvas.style.cursor = ''; } }
@@ -992,12 +945,8 @@ canvas.addEventListener('pointermove', e => {
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; lastInput = performance.now();
   if (pointers.size === 1) {
     dragDist += Math.abs(dx) + Math.abs(dy);
-    if (view === 'doll') {
-      if (e.buttons & 2 || e.shiftKey) orbitPan(dx, dy);
-      else { orb.az -= dx * 0.006; orb.el = THREE.MathUtils.clamp(orb.el + dy * 0.005, 0.1, 1.52); }
-      return;
-    }
-    if (dragDist > 8) { showCursor(-1); stopAuto(); }
+    if (view === 'doll') { if (e.buttons & 2 || e.shiftKey) orbitPan(dx, dy); else { orb.az -= dx * 0.006; orb.el = THREE.MathUtils.clamp(orb.el + dy * 0.005, 0.1, 1.52); } return; }
+    if (dragDist > 8) showCursor(null);
     const k = (MOBILE ? 0.0045 : 0.0034) * nav.sens * (camera.fov / nav.fov);
     tYaw += dx * k; tPitch = THREE.MathUtils.clamp(tPitch + dy * k, -1.45, 1.45);
   } else if (pointers.size === 2) {
@@ -1011,19 +960,23 @@ canvas.addEventListener('pointerup', e => {
   const tap = pointers.size === 1 && dragDist < 8 && performance.now() - downT < 600;
   pointers.delete(e.pointerId); if (pointers.size < 2) mid0 = null;
   if (view === 'doll') { if (tap && !dhAnim) { const d = pickDot(e.clientX, e.clientY); if (d >= 0) leaveDoll(d); } return; }
-  if (tap && !dhAnim) { const t = pickTarget(e.clientX, e.clientY); stopAuto(); if (t >= 0) { showCursor(t, 'go'); goTo(t); } else { showCursor(-1); toast(MOBILE ? 'Touch the floor where you want to go' : 'Point at the floor where you want to go'); } }
-  if (e.pointerType !== 'mouse' && !fly) showCursor(-1);
+  if (tap && !dhAnim) {
+    if (photoOn) setPhoto(false);
+    const t = pickWalk(e.clientX, e.clientY); stopTour();
+    if (t) { showCursor(t, 'go'); glideTo(t.x, t.z, { onEnd: () => { if (!MOBILE || pointers.size === 0) showCursor(null); } }); }
+    else { showCursor(null); toast(MOBILE ? 'Tap the floor where you want to go' : 'Click the floor where you want to go'); }
+  }
+  if (e.pointerType !== 'mouse' && !glide) showCursor(null);
 });
-canvas.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); showCursor(-1); });
-canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { showCursor(-1); $('tip').style.display = 'none'; } });
+canvas.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); showCursor(null); });
+canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { showCursor(null); $('tip').style.display = 'none'; } });
 canvas.addEventListener('wheel', e => {
   e.preventDefault(); lastInput = performance.now();
   if (view === 'doll') orbGoal.dist = THREE.MathUtils.clamp(orbGoal.dist * (e.deltaY > 0 ? 1.1 : 0.9), 4, 260);
   else tFov = THREE.MathUtils.clamp(tFov * (e.deltaY > 0 ? 1.08 : 0.93), 30, nav.fov + 10);
 }, { passive: false });
-// joystick (touch) for walking in ghost mode
 const stick = $('stick'), knob = stick.firstChild; let sv = { x: 0, y: 0 }, sid = null;
-stick.addEventListener('pointerdown', e => { sid = e.pointerId; stick.setPointerCapture(sid); moveStick(e); stopAuto(); });
+stick.addEventListener('pointerdown', e => { sid = e.pointerId; stick.setPointerCapture(sid); moveStick(e); stopTour(); });
 stick.addEventListener('pointermove', e => { if (e.pointerId === sid) moveStick(e); });
 const endStick = () => { sid = null; sv = { x: 0, y: 0 }; knob.style.transform = ''; };
 stick.addEventListener('pointerup', endStick); stick.addEventListener('pointercancel', endStick);
@@ -1031,69 +984,58 @@ function moveStick(e) {
   const r = stick.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2);
   const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } sv = { x, y }; knob.style.transform = `translate(${x * 30}px, ${y * 30}px)`;
 }
-$('bPrev').onclick = () => { stopAuto(); goTo(cur - 1, { face: true }); };
-$('bNext').onclick = () => { stopAuto(); goTo(cur + 1, { face: true }); };
-$('bPlay').onclick = () => togglePlay();
 $('bHelp').onclick = () => { closePanels(); $('help').style.display = 'flex'; };
 $('help').onclick = () => $('help').style.display = 'none';
 
 // ---------- loop ----------
-let last = performance.now(), frameNo = 0, stepHint = 0;
-const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-const STRIDE = 2;
+let last = performance.now(), frameNo = 0;
+const vel = new THREE.Vector2();
 renderer.setAnimationLoop(now => {
   if (scanFrame('pre')) return;
   const dt = Math.min(0.05, (now - last) / 1000); last = now; frameNo++;
-  const fast = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 2.2 : 1;
-  let mf = -sv.y, ms = sv.x, mu = (keys.has('KeyE') ? 1 : 0) - (keys.has('KeyQ') ? 1 : 0);
-  if (keys.has('KeyW') || keys.has('ArrowUp')) mf += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) mf -= 1;
-  if (keys.has('KeyD')) ms += 1; if (keys.has('KeyA')) ms -= 1;
-  if (view === 'walk') { if (keys.has('ArrowLeft')) tYaw += 1.6 * dt * nav.sens; if (keys.has('ArrowRight')) tYaw -= 1.6 * dt * nav.sens; }
-  if (view === 'walk' && !dhAnim && (Math.abs(mf) > 0.4 || Math.abs(ms) > 0.4 || mu)) {
-    stopAuto(); lastInput = now; showCursor(-1);
-    if (splatWalk()) {            // ghost mode: walk freely through the 3D scan
-      fly = null; free = true;
-      const f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), r = new THREE.Vector3(-f.z, 0, f.x);
-      pos.addScaledVector(f, mf * 1.3 * fast * nav.speed * dt).addScaledVector(r, ms * 1.1 * fast * nav.speed * dt); pos.y += mu * 0.8 * dt;
-      const n = nearestWP(pos); if (n !== cur) { cur = n; updateInfo(); }
-      mapDirty = true;
-    } else if (!fly) {            // photos: step to the next stop in that direction
-      const f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), r = new THREE.Vector3(-f.z, 0, f.x);
-      const m = f.multiplyScalar(Math.sign(mf) * (Math.abs(mf) > 0.4 ? 1 : 0)).addScaledVector(r, Math.sign(ms) * (Math.abs(ms) > 0.4 ? 1 : 0));
-      const t = pickDir(Math.atan2(-m.x, -m.z));
-      if (t >= 0) { goTo(t, { keep: true }); if (fly) fly.dur /= fast; }
-      else if (now - stepHint > 1500) { stepHint = now; toast('No stop that way: turn, or use the map'); }
-    }
-  } else if (free && !ghost && now - lastInput > 300) {
-    const n = nearestWP(pos); free = false; goTo(n, { instant: true, face: false });
-  } else if (free && ghost && now - lastInput > 900) {
-    const n = nearestWP(pos); if (pos.distanceTo(WP[n].p) < 1.6) goTo(n); free = false;
-  }
-  if (fly) {
-    const e = cache.get(fly.to), ready = !e || e.ready || e.failed;
-    if (!ready && fly.wait < 3) fly.wait += dt;   // hold the move until the destination photo has arrived
-    else {
-      fly.t = Math.min(1, fly.t + dt / fly.dur);
-      if (!fly.cut) { const k = ease(fly.t); pos.lerpVectors(fly.a, fly.b, k); tYaw = fly.y0 + (fly.y1 - fly.y0) * k; }
-      mapDirty = true;
-      if (fly.t >= 1) { const to = fly.to; fly = null; arrive(to); if (!MOBILE || pointers.size === 0) showCursor(-1); }
-    }
-  }
-  if (playing && !fly && view === 'walk') {
-    const endI = playEnd ?? WP.length - 1, dirn = endI < cur ? -1 : 1;
-    const nxt = dirn > 0 ? Math.min(endI, cur + STRIDE) : Math.max(endI, cur - STRIDE), e = getPano(nxt);
-    dwell += dt;
-    const shown = slotA.i === cur || getPano(cur).failed;
-    if (cur === endI) { togglePlay(false); if (playEnd !== null) toast(LEVELS[WP[cur].level].name); }
-    else if ((shown && dwell > nav.dwell && (e.ready || e.failed)) || dwell > nav.dwell + 6) {
-      dwell = 0; const a0 = areaOf(cur).name, l0 = WP[cur].level; goTo(nxt, { face: true });
-      if (WP[nxt].level !== l0) toast(LEVELS[WP[nxt].level].name); else if (areaOf(nxt).name !== a0) toast(areaOf(nxt).name);
-    }
-  }
-  if (nav.spin && view === 'walk' && !playing && !fly && now - lastInput > 12000) tYaw += 0.05 * dt;
-  // ---- layers: 3D floors / 3D scan underneath, the photos on top ----
   const inDoll = view === 'doll' || !!dhAnim;
-  if (dhAnim) {                         // flying out to the 3D floors, or back in to a stop
+  if (!inDoll) {
+    // walking: keys / joystick, with a little inertia
+    const fast = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 2.2 : 1;
+    let mf = -sv.y, ms = sv.x;
+    if (keys.has('KeyW') || keys.has('ArrowUp')) mf += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) mf -= 1;
+    if (keys.has('KeyD')) ms += 1; if (keys.has('KeyA')) ms -= 1;
+    if (keys.has('ArrowLeft')) tYaw += 1.6 * dt * nav.sens; if (keys.has('ArrowRight')) tYaw -= 1.6 * dt * nav.sens;
+    const l = Math.hypot(mf, ms); if (l > 1) { mf /= l; ms /= l; }
+    const moving = l > 0.08;
+    if (moving) { lastInput = now; if (glide) glide = null; stopTour(); if (photoOn) setPhoto(false); showCursor(null); }
+    const f = new THREE.Vector2(-Math.sin(yaw), -Math.cos(yaw)), r = new THREE.Vector2(Math.cos(yaw), -Math.sin(yaw));
+    const want = f.multiplyScalar(mf).add(r.multiplyScalar(ms)).multiplyScalar(nav.speed * fast);
+    vel.lerp(want, Math.min(1, dt * (moving ? 8 : 10)));
+    if (vel.lengthSq() > 1e-5 && !glide) { if (!tryMove(vel.x * dt, vel.y * dt)) vel.multiplyScalar(0.5); }
+    // gliding (click, map, tour)
+    if (glide) {
+      glide.t = Math.min(1, glide.t + dt / glide.dur); const k = ease(glide.t);
+      pos.x = glide.ax + (glide.bx - glide.ax) * k; pos.z = glide.az + (glide.bz - glide.az) * k;
+      tYaw = glide.y0 + (glide.y1 - glide.y0) * k;
+      if (glide.t >= 1) { const g = glide; glide = null; g.onEnd && g.onEnd(); }
+    }
+    // tour: next stop when the last glide ended
+    if (playing && !glide) {
+      playing.wait += dt;
+      if (playing.k >= playing.list.length) { stopTour(); toast(areaOf(cur).name + ' · ' + LEVELS[WP[cur].level].name); }
+      else if (playing.k === 0 || playing.wait > nav.dwell) {
+        const i = playing.list[playing.k++]; playing.wait = 0;
+        const a0 = areaOf(cur).name, l0 = WP[cur].level; goStop(i, { face: true });
+        if (WP[i].level !== l0) toast(LEVELS[WP[i].level].name); else if (areaOf(i).name !== a0) toast(areaOf(i).name);
+      }
+    }
+    // height follows the walked path (stairs), level and area follow the nearest stop
+    if (!photoOn) { const ty = eyeAt(pos.x, pos.z, pos.y); pos.y += (ty - pos.y) * Math.min(1, dt * 7); }
+    const n = nearestStop(pos.x, pos.z, pos.y); if (n !== cur) { cur = n; updateInfo(); }
+    if (glide || moving || vel.lengthSq() > 1e-4) mapDirty = true;
+    if (nav.spin && !playing && !glide && now - lastInput > 12000) tYaw += 0.05 * dt;
+  }
+  // photo fade
+  photoA += ((photoOn && photoMat.uniforms.map.value && photoI >= 0 ? 1 : 0) - photoA) * Math.min(1, dt * (photoOn ? 5 : 9)); if (photoA < 0.004) photoA = 0;
+  photoMat.uniforms.opacity.value = photoA; photo.visible = photoA > 0 && !inDoll;
+  // 3D floors view: fly out / back in
+  if (dhAnim) {
     dhAnim.t = Math.min(1, dhAnim.t + dt / dhAnim.dur); const k = ease(dhAnim.t);
     if (dhAnim.out) {
       const to = orbPose(), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(to, orb.target, UP));
@@ -1106,39 +1048,18 @@ renderer.setAnimationLoop(now => {
       camera.fov = dhAnim.fov + (nav.fov - dhAnim.fov) * k; camera.updateProjectionMatrix();
       if (dhAnim.t >= 1) {
         const i = dhAnim.to; dhAnim = null; view = 'walk'; document.body.classList.remove('doll');
-        pos.copy(w.p); yaw = tYaw = wrap(camera.rotation.y); pitch = tPitch = -0.05; fov = tFov = nav.fov;
-        slotA.i = -1; slotA.mesh.visible = false; arrive(i);
-        fly = { cut: true, t: 0, dur: 0.6, to: i, wait: 0, fromDoll: true };
+        pos.copy(w.p); yaw = tYaw = wrap(camera.rotation.y); pitch = tPitch = -0.05; fov = tFov = nav.fov; cur = i; updateInfo();
         toast(areaOf(i).name + ' · ' + LEVELS[WP[i].level].name);
       }
     }
   }
-  if (!inDoll) {
-    const e = cache.get(cur);
-    if (fly) {                          // the stop you leave stays, the one you go to fades in over it
-      if (slotB.i !== fly.to && e && e.ready) slotB.show(fly.to, e);
-      const k = slotB.i !== fly.to ? 0 : fly.cut ? fly.t : THREE.MathUtils.smoothstep(fly.t, 0.3, 0.7);
-      slotB.mesh.material.uniforms.opacity.value = k; slotB.mesh.visible = k > 0;
-      slotA.mesh.visible = !fly.cut && slotA.i >= 0; bDepth.visible = !fly.cut;
-    } else {
-      if (slotA.i !== cur && e && e.ready) slotA.show(cur, e);
-      slotA.mesh.visible = slotA.i >= 0; slotB.mesh.visible = false;
-    }
-  }
-  // ghost: the 3D scan shows through the photos while you move, and when you walk off the stops
-  const gWant = ghost && scanState === 2 && view === 'walk' && !dhAnim && ((fly && !fly.cut) || free) ? 1 : 0;
-  gAmt += (gWant - gAmt) * Math.min(1, dt * (gWant ? 6 : 3)); if (gAmt < 0.002) gAmt = 0;
-  scanVisible(gAmt > 0);
-  const dPhoto = slotA.i >= 0 ? pos.distanceTo(WP[slotA.i].p) : 9;
-  layerA = view === 'doll' ? 0 : dhAnim ? (dhAnim.out ? Math.max(0, 1 - dhAnim.t * 2.2) : 0) : 1;
-  ghostK = gAmt * (free ? Math.min(1, 0.8 + dPhoto * 0.15) : 0.85); scanOpacity(ghostK);
-  if (splatOnly && scanState === 2) { gAmt = 1; ghostK = 1; layerA = 0; scanVisible(true); scanOpacity(1); }   // test hook: the 3D scan alone
-  dollScene.visible = inDoll || !!(fly && fly.fromDoll);
-  for (const d of dhMeshes) d.m.visible = dollScene.visible && dollScan && floorShown(d.level);
+  // layers
+  const walkVis = view === 'walk' && (!dhAnim || !dhAnim.out || dhAnim.t < 0.35);
+  scanVisible(walkVis || (dhAnim && !dhAnim.out && dhAnim.t > 0.6));
+  dollScene.visible = inDoll;
+  for (const d of dhMeshes) d.m.visible = inDoll && dollScan && floorShown(d.level);
   for (const o of dollParts) o.visible = !(dollScan && o.userData.solid) && (o.userData.allOnly ? dhFloor === 'all' : (o.userData.level === undefined || floorShown(o.userData.level)));
   dots.visible = view === 'doll' && !dhAnim; dotMat.uniforms.cur.value = cur;
-  dots.visible = view === 'doll' && !dhAnim; dotMat.uniforms.cur.value = cur;
-  // navigation ring: fades in/out, slides to the destination after a click
   cursorA += (cursorWant - cursorA) * Math.min(1, dt * 12);
   cursor.visible = cursorA > 0.01 && view === 'walk' && !dhAnim;
   if (cursor.visible) { cursor.position.lerp(cursorGoal, Math.min(1, dt * 7)); cursor.material.opacity = cursorA; }
@@ -1156,31 +1077,35 @@ renderer.setAnimationLoop(now => {
 });
 
 buildSettings(); sizeMap(); setMapMode(mapMode === '3d' ? '25d' : mapMode);
-pos.copy(WP[cur].p); yaw = tYaw = P.get('yaw') !== null ? THREE.MathUtils.degToRad(+P.get('yaw')) : WP[cur].yaw; pitch = tPitch = -0.08; arrive(cur);
-bar.style.width = '40%';
-await getPano(cur).p;
+// start position: a stop, or an exact spot from a shared link
+{
+  const w = WP[cur]; pos.copy(w.p); yaw = tYaw = w.yaw; pitch = tPitch = -0.08;
+  if (P.get('x') !== null && P.get('z') !== null) { const lv = +(P.get('lv') || 0), x = +P.get('x'), z = +P.get('z'); cur = nearestStop(x, z, WP.find(q => q.level === lv)?.p.y ?? w.p.y, lv); pos.set(x, WP[cur].p.y, z); }
+  if (P.get('yaw') !== null) yaw = tYaw = THREE.MathUtils.degToRad(+P.get('yaw'));
+  updateInfo(); getPano(cur);
+}
+try {
+  await ensureScan(f => { bar.style.width = (100 * f).toFixed(1) + '%'; go.textContent = 'Loading the 3D scan ' + Math.floor(100 * f) + '%'; });
+  go.textContent = 'Preparing…';
+  await scanWait();
+} catch (e) { go.textContent = 'Could not load the scan'; $('keys').textContent = (e.message || e) + ' — check the connection and reload.'; throw e; }
 go.disabled = false; go.textContent = 'Enter'; bar.style.width = '100%';
-go.onclick = () => { $('start').remove(); document.body.classList.add('ready'); toast(MOBILE ? 'Touch the floor to see where you can go' : 'Point at the floor to see where you can go'); if (P.get('autoplay') !== null) togglePlay(true); if (P.get('doll') !== null) openDoll(P.get('doll') || undefined); };
-if (ghost) setGhost(true);
+go.onclick = () => { $('start').remove(); document.body.classList.add('ready'); toast(MOBILE ? 'Joystick or tap the floor to walk · 📷 for the photo' : 'W A S D or click the floor to walk · F for the 360° photo'); if (P.get('photo')) setPhoto(true); if (P.get('autoplay') !== null) togglePlay(); if (P.get('doll') !== null) openDoll(P.get('doll') || undefined); };
 if (P.get('skip') !== null) go.onclick();
 window.__cmd = (k, v) => {   // used by the automated screenshot checks
-  if (k === 'wp') { fly = null; free = false; pos.copy(WP[v].p); yaw = tYaw = WP[v].yaw; arrive(v); }
+  if (k === 'wp') { glide = null; setPhoto(false); photoA = 0; const w = WP[v]; pos.copy(w.p); yaw = tYaw = w.yaw; cur = v; updateInfo(); }
   if (k === 'yaw') { yaw = tYaw = WP[cur].yaw + v * Math.PI / 180; }
   if (k === 'pitch') { pitch = tPitch = v * Math.PI / 180; }
-  if (k === 'ghost') setGhost(!!v);
-  if (k === 'splatonly') splatOnly = !!v;
-  if (k === 'go') goTo(v);
-  if (k === 'point') { const t = pickTarget(innerWidth / 2, innerHeight * v); showCursor(t); }
-  if (k === 'click') { const t = pickTarget(innerWidth / 2, innerHeight * v); if (t >= 0) goTo(t); }
+  if (k === 'photo') setPhoto(!!v);
+  if (k === 'go') goStop(v);
+  if (k === 'walk') { keys.add('KeyW'); setTimeout(() => keys.delete('KeyW'), v * 1000); }
+  if (k === 'click') { const t = pickWalk(innerWidth / 2, innerHeight * v); if (t) glideTo(t.x, t.z); }
   if (k === 'doll') openDoll(Number.isFinite(v) ? String(v) : 'all');
   if (k === 'leave') leaveDoll(v);
   if (k === 'map') setMapMode(['2d', '25d'][v] || v);
   if (k === 'isoaz') { isoAz = v; mapDirty = true; }
-  if (k === 'orb') Object.assign(orb, v);
-  if (k === 'flyt') { if (fly) fly.t = v; }
-  if (k === 'gof') { goTo(Math.floor(v)); if (fly) { fly.dur = 1e9; fly.t = v % 1; } }
 };
-window.__dbg = () => ({ cur, target, level: WP[cur].level, view, ghost, scanState, slotA: slotA.i, slotB: slotB.i, fly: fly ? { to: fly.to, t: +fly.t.toFixed(2), cut: !!fly.cut } : null, gAmt: +gAmt.toFixed(2), ghostK: +ghostK.toFixed(2), layerA: +layerA.toFixed(2), maxTex: MAXTEX, pano: PANO_DIR, dh: dhMeshes.length });
+window.__dbg = () => ({ cur, level: WP[cur].level, view, pos: [pos.x, pos.y, pos.z].map(v => +v.toFixed(2)), photoOn, photoA: +photoA.toFixed(2), glide: !!glide, playing: !!playing, scanState, maxTex: MAXTEX, pano: PANO_DIR, dh: dhMeshes.length });
 window.__ready = true;
 </script>
 </body>
