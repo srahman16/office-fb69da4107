@@ -116,6 +116,7 @@
 </div>
 <div class="ui" id="side">
   <button id="bAreas" title="Areas (L)">&#9776;<span class="t">Areas</span></button>
+  <button id="bGhost" title="Ghost mode: walk through walls and fly (G)">&#128123;<span class="t">Ghost off</span></button>
   <button id="bDoll" title="3D floors: the building with ceilings cut (B)">&#127970;<span class="t">3D floors</span></button>
   <button id="bSet" title="Navigation and picture settings (O)">&#9881;&#65039;<span class="t">Settings</span></button>
   <!--CESIUM:BUTTON-->
@@ -182,6 +183,7 @@ const KEYS_DESK = '<b>W A S D</b> or <b>arrows</b> to walk (<b>Shift</b> faster)
 $('keys').innerHTML = MOBILE ? KEYS_TOUCH : KEYS_DESK;
 $('helpText').innerHTML = '<b>3D walking</b><ul><li>' + (MOBILE ? KEYS_TOUCH : KEYS_DESK) + '</li>' +
   '<li>Walls stop you; the stairs carry you between floors. <b>Stairs</b> and <b>Lift</b> labels in the view take you to the other floor.</li>' +
+  '<li><b>&#128123; Ghost on</b>: walk through walls' + (MOBILE ? '' : ' and fly with <b>Q / E</b>') + '; <b>Ghost off</b>: walls stop you.</li>' +
   '<li><b>&#9664; &#9654;</b> previous / next stop · <b>&#9654; Tour</b> a guided walk · <b>1&times;</b> walking speed.</li></ul>' +
   '<b>&#128247; Photo (F)</b><ul><li>Glides to the nearest spot where a 360&deg; photo was taken and shows it all around you. Press <b>F</b> again, or walk, to go back to 3D.</li></ul>' +
   '<b>Floor map</b> (top left)<ul><li><b>2D</b>: a top-down photo of the floor you are on; the levels on its right switch floor.</li>' +
@@ -189,7 +191,7 @@ $('helpText').innerHTML = '<b>3D walking</b><ul><li>' + (MOBILE ? KEYS_TOUCH : K
   '<li><b>3D</b> / <b>&#127970; 3D floors</b>: the building from outside with the ceilings cut; pick a floor, drag to turn, tap a dot to go in.</li></ul>' +
   '<b>&#9881;&#65039; Settings</b><ul><li>Navigation: walking speed, eye height, field of view, look sensitivity, tour pause, slow turn when idle.</li>' +
   '<li>Picture: presets plus brightness, contrast, colour, haze cut and sharpening.</li><li>Full screen and a link to the exact view.</li></ul>' +
-  (MOBILE ? '' : '<b>Keys</b>: <b>F</b> photo · <b>P</b> tour · <b>, .</b> stops · <b>B</b> 3D floors · <b>M</b> map mode · <b>L</b> areas · <b>O</b> settings · <b>H</b> help · <b>Esc</b> close.') +
+  (MOBILE ? '' : '<b>Keys</b>: <b>F</b> photo · <b>G</b> ghost · <b>P</b> tour · <b>, .</b> stops · <b>B</b> 3D floors · <b>M</b> map mode · <b>L</b> areas · <b>O</b> settings · <b>H</b> help · <b>Esc</b> close.') +
   '<!--CESIUM:HELP-->';
 
 // ---------- renderer ----------
@@ -268,6 +270,7 @@ function scanVisible(on) { if (scanMesh) scanMesh.visible = on; }
 function scanFrame(phase) { return false; }
 // ==== SCAN:END ====
 
+let ghost = P.get('ghost') === '1';   // ghost mode: walk through walls, fly up and down
 // ---------- walls (from the scan) for collisions and line of sight ----------
 const WG = 0.1, WALLS = {};
 for (const L of [0, 2]) {
@@ -283,7 +286,7 @@ for (const L of [0, 2]) {
 }
 function wallAt(L, x, z) { const w = WALLS[L]; if (!w) return false; const i = Math.floor((x - w.x0) / WG), j = Math.floor((z - w.z0) / WG); return i >= 0 && j >= 0 && i < w.nx && j < w.nz && w.g[j * w.nx + i] === 1; }
 function wallNear(L, x, z, r) { return wallAt(L, x, z) || wallAt(L, x + r, z) || wallAt(L, x - r, z) || wallAt(L, x, z + r) || wallAt(L, x, z - r); }
-function clearLine(L, ax, az, bx, bz) { const d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d / 0.08); for (let k = 1; k < n; k++) { const t = k / n; if (wallAt(L, ax + (bx - ax) * t, az + (bz - az) * t)) return false; } return true; }
+function clearLine(L, ax, az, bx, bz) { if (ghost) return true; const d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d / 0.08); for (let k = 1; k < n; k++) { const t = k / n; if (wallAt(L, ax + (bx - ax) * t, az + (bz - az) * t)) return false; } return true; }
 
 // ---------- where we are: height and level follow the walked path (so the stairs work) ----------
 const pos = new THREE.Vector3();
@@ -302,6 +305,7 @@ function eyeAt(x, z, yRef) {     // camera height: the recorded camera path, ble
   let s = 0, ws = 0; for (const o of b) { const w = 1 / (o.d + 0.04); s += w * (o.w.p.y - (o.w.p.y - o.w.floor) + nav.eye); ws += w; } return s / ws;
 }
 function canStand(x, z) {
+  if (ghost) return true;
   const b = near3(x, z, pos.y); if (!b.length) return false;
   const L = b[0].w.level;
   if (b[0].d > (L === 1 ? 1.0 : 3.4) ** 2) return false;              // stay inside the scanned space
@@ -387,7 +391,7 @@ function pickStopDir(d) {   // pointing at a doorway or the stairs: the best sto
 function pickWalk(x, y) {   // where a click / tap would take you: { x, z } or null
   ray.setFromCamera(ndc(x, y), camera);
   const o = ray.ray.origin, d = ray.ray.direction, L = WP[cur].level;
-  if (d.y < -0.05 && L !== 1) {
+  if (d.y < -0.05 && (L !== 1 || ghost)) {
     const fy = pos.y - eyeAbove() - (photoOn ? 0 : 0), t = (fy - o.y) / d.y, hx = o.x + d.x * t, hz = o.z + d.z * t;
     if (Math.hypot(hx - pos.x, hz - pos.z) < 14 && canStand(hx, hz) && clearLine(L, pos.x, pos.z, hx, hz)) return { x: hx, z: hz, y: fy };
   }
@@ -420,7 +424,7 @@ function goStop(i, o = {}) {   // glide there through the 3D scan when it is in 
   i = Math.max(0, Math.min(WP.length - 1, i)); const w = WP[i], L = WP[cur].level;
   if (photoOn) setPhoto(false);
   const d = Math.hypot(w.p.x - pos.x, w.p.z - pos.z), sameH = Math.abs(w.p.y - pos.y) < 1.2;
-  const sight = WP[nearestStop(pos.x, pos.z, pos.y)].nb.includes(i) || (sameH && L !== 1 && w.level === L && clearLine(L, pos.x, pos.z, w.p.x, w.p.z));
+  const sight = (ghost && sameH) || WP[nearestStop(pos.x, pos.z, pos.y)].nb.includes(i) || (sameH && L !== 1 && w.level === L && clearLine(L, pos.x, pos.z, w.p.x, w.p.z));
   if (o.instant || d > 18 || (!sight && d > 1.5)) teleport(i, o.face !== false);
   else glideTo(w.p.x, w.p.z, { face: o.face, onEnd: o.onEnd });
 }
@@ -445,6 +449,17 @@ const SPEEDS = [0.7, 1.3, 2, 3];
 function speedLabel() { $('bSpeed').innerHTML = (+(nav.speed / 1.3).toFixed(1)) + '&times;'; }
 $('bSpeed').onclick = () => { const k = SPEEDS.findIndex(s => s > nav.speed + 0.01); nav.speed = SPEEDS[k < 0 ? 0 : k]; speedLabel(); store.set('office31Walk', nav); buildSettings(); toast('Walking speed ' + nav.speed.toFixed(1) + ' m/s'); };
 speedLabel();
+function setGhost(on) {
+  ghost = on; const b = $('bGhost'); b.classList.toggle('on', on); b.querySelector('.t').textContent = on ? 'Ghost on' : 'Ghost off';
+  const gi = $('ghostChk'); if (gi) gi.checked = on;
+  if (on) toast(MOBILE ? 'Ghost on: walk through walls' : 'Ghost on: walk through walls · Q / E to fly down and up');
+  else {
+    toast('Ghost off: walls stop you, the stairs carry you');
+    if (!near3(pos.x, pos.z, pos.y).length || !canStand(pos.x, pos.z)) goStop(nearestStop(pos.x, pos.z, pos.y), { face: false });   // back onto the walkable path
+  }
+}
+$('bGhost').onclick = () => setGhost(!ghost);
+if (ghost) { $('bGhost').classList.add('on'); $('bGhost').querySelector('.t').textContent = 'Ghost on'; }
 
 // ---------- floor map: 2D plan, 2.5D stacked floors, 3D ----------
 const mapC = $('map'), mctx = mapC.getContext('2d');
@@ -637,6 +652,9 @@ function buildSettings() {
   const ck = document.createElement('label'); ck.className = 'chk';
   const ci = document.createElement('input'); ci.type = 'checkbox'; ci.checked = nav.spin; ci.onchange = () => { nav.spin = ci.checked; saveNav('spin'); };
   ck.append(ci, document.createTextNode('Turn slowly when idle (for a big screen)')); nb.append(ck);
+  const gk = document.createElement('label'); gk.className = 'chk';
+  const gi = document.createElement('input'); gi.type = 'checkbox'; gi.id = 'ghostChk'; gi.checked = ghost; gi.onchange = () => setGhost(gi.checked);
+  gk.append(gi, document.createTextNode('Ghost mode: walk through walls' + (MOBILE ? '' : ', Q / E fly'))); nb.append(gk);
   const rs = document.createElement('div'); rs.className = 'row'; const rb = document.createElement('button'); rb.textContent = 'Reset navigation';
   rb.onclick = () => { Object.assign(nav, NAV_DEFAULT); tFov = nav.fov; speedLabel(); store.set('office31Walk', nav); buildSettings(); }; rs.append(rb); nb.append(rs);
   const pb = $('picBody'); pb.innerHTML = '';
@@ -911,6 +929,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape') { if (view === 'doll') leaveDoll(nearestStop(pos.x, pos.z, pos.y)); else if (photoOn) setPhoto(false); $('help').style.display = 'none'; closePanels(); if ($('mapcard').classList.contains('big')) { $('mapcard').classList.remove('big'); sizeMap(); } }
   if (view !== 'walk' || dhAnim) return;
   if (e.code === 'KeyF' && !e.repeat) setPhoto(!photoOn);
+  if (e.code === 'KeyG' && !e.repeat) setGhost(!ghost);
   if (e.code === 'KeyP') togglePlay();
   if (e.code === 'Period') $('bNext').onclick();
   if (e.code === 'Comma') $('bPrev').onclick();
@@ -1008,6 +1027,7 @@ renderer.setAnimationLoop(now => {
     const want = f.multiplyScalar(mf).add(r.multiplyScalar(ms)).multiplyScalar(nav.speed * fast);
     vel.lerp(want, Math.min(1, dt * (moving ? 8 : 10)));
     if (vel.lengthSq() > 1e-5 && !glide) { if (!tryMove(vel.x * dt, vel.y * dt)) vel.multiplyScalar(0.5); }
+    if (ghost && !glide) { const mu = (keys.has('KeyE') || keys.has('PageUp') ? 1 : 0) - (keys.has('KeyQ') || keys.has('PageDown') ? 1 : 0); if (mu) { pos.y += mu * nav.speed * 0.8 * dt; lastInput = now; mapDirty = true; } }
     // gliding (click, map, tour)
     if (glide) {
       glide.t = Math.min(1, glide.t + dt / glide.dur); const k = ease(glide.t);
@@ -1026,7 +1046,7 @@ renderer.setAnimationLoop(now => {
       }
     }
     // height follows the walked path (stairs), level and area follow the nearest stop
-    if (!photoOn) { const ty = eyeAt(pos.x, pos.z, pos.y); pos.y += (ty - pos.y) * Math.min(1, dt * 7); }
+    if (!photoOn && !ghost) { const ty = eyeAt(pos.x, pos.z, pos.y); pos.y += (ty - pos.y) * Math.min(1, dt * 7); }
     const n = nearestStop(pos.x, pos.z, pos.y); if (n !== cur) { cur = n; updateInfo(); }
     if (glide || moving || vel.lengthSq() > 1e-4) mapDirty = true;
     if (nav.spin && !playing && !glide && now - lastInput > 12000) tYaw += 0.05 * dt;
@@ -1097,6 +1117,7 @@ window.__cmd = (k, v) => {   // used by the automated screenshot checks
   if (k === 'yaw') { yaw = tYaw = WP[cur].yaw + v * Math.PI / 180; }
   if (k === 'pitch') { pitch = tPitch = v * Math.PI / 180; }
   if (k === 'photo') setPhoto(!!v);
+  if (k === 'ghost') setGhost(!!v);
   if (k === 'go') goStop(v);
   if (k === 'walk') { keys.add('KeyW'); setTimeout(() => keys.delete('KeyW'), v * 1000); }
   if (k === 'click') { const t = pickWalk(innerWidth / 2, innerHeight * v); if (t) glideTo(t.x, t.z); }
@@ -1105,7 +1126,7 @@ window.__cmd = (k, v) => {   // used by the automated screenshot checks
   if (k === 'map') setMapMode(['2d', '25d'][v] || v);
   if (k === 'isoaz') { isoAz = v; mapDirty = true; }
 };
-window.__dbg = () => ({ cur, level: WP[cur].level, view, pos: [pos.x, pos.y, pos.z].map(v => +v.toFixed(2)), photoOn, photoA: +photoA.toFixed(2), glide: !!glide, playing: !!playing, scanState, maxTex: MAXTEX, pano: PANO_DIR, dh: dhMeshes.length });
+window.__dbg = () => ({ ghost, cur, level: WP[cur].level, view, pos: [pos.x, pos.y, pos.z].map(v => +v.toFixed(2)), photoOn, photoA: +photoA.toFixed(2), glide: !!glide, playing: !!playing, scanState, maxTex: MAXTEX, pano: PANO_DIR, dh: dhMeshes.length });
 window.__ready = true;
 </script>
 </body>
