@@ -295,8 +295,8 @@ function near3(x, z, yRef) {     // the three closest stops at about our height 
   const best = [];
   for (const w of WP) {
     if (Math.abs(w.p.y - yRef) > 2.6) continue;
-    const d = (w.p.x - x) ** 2 + (w.p.z - z) ** 2;
-    if (best.length < 3 || d < best[2].d) { best.push({ w, d }); best.sort((a, b) => a.d - b.d); if (best.length > 3) best.pop(); }
+    const h = (w.p.x - x) ** 2 + (w.p.z - z) ** 2, d = h + (2.5 * (w.p.y - yRef)) ** 2;   // height counts: stay on our flight of stairs
+    if (best.length < 3 || d < best[2].d) { best.push({ w, d, h }); best.sort((a, b) => a.d - b.d); if (best.length > 3) best.pop(); }
   }
   return best;
 }
@@ -308,7 +308,7 @@ function canStand(x, z) {
   if (ghost) return true;
   const b = near3(x, z, pos.y); if (!b.length) return false;
   const L = b[0].w.level;
-  if (b[0].d > (L === 1 ? 1.0 : 3.4) ** 2) return false;              // stay inside the scanned space
+  if (b[0].h > (L === 1 ? 0.9 : 3.4) ** 2) return false;              // stay inside the scanned space
   if (L !== 1 && wallNear(L, x, z, 0.16)) return false;
   return true;
 }
@@ -319,7 +319,7 @@ function tryMove(dx, dz) {
   if (canStand(pos.x, pos.z + dz)) { pos.z += dz; return true; }
   return false;
 }
-function nearestStop(x, z, yRef, level) { let b = -1, bd = 1e9; for (const w of WP) { if (level !== undefined && w.level !== level) continue; if (Math.abs(w.p.y - yRef) > 2.6) continue; const d = (w.p.x - x) ** 2 + (w.p.z - z) ** 2; if (d < bd) { bd = d; b = w.i; } } return b < 0 ? cur : b; }
+function nearestStop(x, z, yRef, level) { let b = -1, bd = 1e9; for (const w of WP) { if (level !== undefined && w.level !== level) continue; if (Math.abs(w.p.y - yRef) > 2.6) continue; const d = (w.p.x - x) ** 2 + (w.p.z - z) ** 2 + (2.5 * (w.p.y - yRef)) ** 2; if (d < bd) { bd = d; b = w.i; } } return b < 0 ? cur : b; }
 
 // ---------- 360 photo (F): shown around the nearest photo spot ----------
 const photoMat = new THREE.ShaderMaterial({
@@ -425,21 +425,31 @@ function goStop(i, o = {}) {   // glide there through the 3D scan when it is in 
   if (photoOn) setPhoto(false);
   const d = Math.hypot(w.p.x - pos.x, w.p.z - pos.z), sameH = Math.abs(w.p.y - pos.y) < 1.2;
   const sight = (ghost && sameH) || WP[nearestStop(pos.x, pos.z, pos.y)].nb.includes(i) || (sameH && L !== 1 && w.level === L && clearLine(L, pos.x, pos.z, w.p.x, w.p.z));
+  if (!o.instant && !ghost && (w.level === 1 || L === 1) && Math.abs(i - cur) <= 60) { playRoute(routeTo(i), o.label); return; }   // on the stairs: follow the steps
   if (o.instant || d > 18 || (!sight && d > 1.5)) teleport(i, o.face !== false);
   else glideTo(w.p.x, w.p.z, { face: o.face, onEnd: o.onEnd });
 }
-// guided walk: from stop to stop, gliding through the scan
+// walks along the recorded path (stairs, guided tour): continuous, at walking speed, looking ahead
 function playRoute(list, label) {
-  stopTour(); if (photoOn) setPhoto(false);
-  playing = { list, k: 0, wait: 0 }; $('bPlay').classList.add('on'); $('bPlay').innerHTML = '&#10073;&#10073;<span class="t"> Pause</span>';
+  stopTour(); if (photoOn) setPhoto(false); glide = null;
+  const pts = [pos.clone()].concat(list.map(i => new THREE.Vector3(WP[i].p.x, WP[i].p.y + nav.eye - 1.5, WP[i].p.z)));
+  const cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + pts[k].distanceTo(pts[k - 1]));
+  playing = { pts, cum, L: cum[cum.length - 1], s: 0, k: 0, jumped: {} };
+  $('bPlay').classList.add('on'); $('bPlay').innerHTML = '&#10073;&#10073;<span class="t"> Pause</span>';
   if (label) toast(label);
 }
-function stopTour() { if (!playing) return; playing = null; glide = null; $('bPlay').classList.remove('on'); $('bPlay').innerHTML = '&#9654;<span class="t"> Tour</span>'; }
+function routeAt(R, s) {
+  s = Math.max(0, Math.min(R.L, s)); let k = 0; while (k < R.pts.length - 2 && R.cum[k + 1] <= s) k++;
+  const seg = R.cum[k + 1] - R.cum[k], u = seg > 1e-6 ? (s - R.cum[k]) / seg : 1;
+  return { k, p: new THREE.Vector3().lerpVectors(R.pts[k], R.pts[k + 1], u), seg };
+}
+function routeTo(i) { const a = nearestStop(pos.x, pos.z, pos.y), list = []; for (let k = a; a < i ? k <= i : k >= i; k += a < i ? 1 : -1) list.push(k); return list; }
+function stopTour() { if (!playing) return; playing = null; $('bPlay').classList.remove('on'); $('bPlay').innerHTML = '&#9654;<span class="t"> Tour</span>'; }
 function togglePlay() {
   if (playing) { stopTour(); return; }
   const s = nearestStop(pos.x, pos.z, pos.y), list = [];
-  for (let i = s; i < WP.length; i += 2) list.push(i);
-  if (list.length < 2) for (let i = 0; i < WP.length; i += 2) list.push(i);
+  for (let i = s + 1; i < WP.length; i++) list.push(i);
+  if (list.length < 2) for (let i = 0; i < WP.length; i++) list.push(i);
   playRoute(list, 'Guided walk: ' + areaOf(s).name);
 }
 $('bPlay').onclick = () => togglePlay();
@@ -742,7 +752,7 @@ const hotEl = $('hot');
 const hots = MARKERS.filter(m => m.go !== undefined || m.route).map(m => {
   const b = document.createElement('button'); b.className = m.kind === 'lift' ? 'lift' : 'stair'; b.textContent = m.button || m.label;
   b.onclick = () => {
-    if (m.route) { const [a, z] = m.route, list = []; for (let i = a; a < z ? i <= z : i >= z; i += a < z ? 1 : -1) list.push(i); goStop(a, { face: true }); setTimeout(() => playRoute(list, m.toast || 'Taking the stairs'), 250); }
+    if (m.route) { const [a, z] = m.route, list = []; for (let i = a; a < z ? i <= z : i >= z; i += a < z ? 1 : -1) list.push(i); playRoute(list, m.toast || 'Taking the stairs'); }
     else { stopTour(); teleport(m.go); toast(m.toast || LEVELS[WP[m.go].level].name); }
   };
   hotEl.appendChild(b); return { m, b, v: new THREE.Vector3(...m.p) };
@@ -982,7 +992,8 @@ canvas.addEventListener('pointerup', e => {
   if (tap && !dhAnim) {
     if (photoOn) setPhoto(false);
     const t = pickWalk(e.clientX, e.clientY); stopTour();
-    if (t) { showCursor(t, 'go'); glideTo(t.x, t.z, { onEnd: () => { if (!MOBILE || pointers.size === 0) showCursor(null); } }); }
+    if (t && t.stop !== undefined && !ghost && (WP[t.stop].level === 1 || WP[cur].level === 1)) { showCursor(t, 'go'); goStop(t.stop); }
+    else if (t) { showCursor(t, 'go'); glideTo(t.x, t.z, { onEnd: () => { if (!MOBILE || pointers.size === 0) showCursor(null); } }); }
     else { showCursor(null); toast(MOBILE ? 'Tap the floor where you want to go' : 'Click the floor where you want to go'); }
   }
   if (e.pointerType !== 'mouse' && !glide) showCursor(null);
@@ -1035,19 +1046,24 @@ renderer.setAnimationLoop(now => {
       tYaw = glide.y0 + (glide.y1 - glide.y0) * k;
       if (glide.t >= 1) { const g = glide; glide = null; g.onEnd && g.onEnd(); }
     }
-    // tour: next stop when the last glide ended
-    if (playing && !glide) {
-      playing.wait += dt;
-      if (playing.k >= playing.list.length) { stopTour(); toast(areaOf(cur).name + ' · ' + LEVELS[WP[cur].level].name); }
-      else if (playing.k === 0 || playing.wait > nav.dwell) {
-        const i = playing.list[playing.k++]; playing.wait = 0;
-        const a0 = areaOf(cur).name, l0 = WP[cur].level; goStop(i, { face: true });
-        if (WP[i].level !== l0) toast(LEVELS[WP[i].level].name); else if (areaOf(i).name !== a0) toast(areaOf(i).name);
+    // walking a route (stairs, tour): continuous along the recorded path, looking 1.5 m ahead
+    if (playing) {
+      const R = playing; R.s = Math.min(R.L, R.s + nav.speed * dt);
+      let at = routeAt(R, R.s);
+      if (at.seg > 3.5 && !R.jumped[at.k]) {       // a gap in the recording (another clip): cut across it
+        R.jumped[at.k] = true; R.s = R.cum[at.k + 1]; at = routeAt(R, R.s);
+        const f = $('fade'); f.style.opacity = 1; setTimeout(() => f.style.opacity = 0, 220);
       }
+      pos.copy(at.p);
+      const ah = routeAt(R, R.s + 2.2).p, hd = Math.hypot(ah.x - pos.x, ah.z - pos.z);
+      if (hd > 0.25) tYaw += wrap(Math.atan2(-(ah.x - pos.x), -(ah.z - pos.z)) - tYaw) * Math.min(1, dt * 2.5);
+      tPitch += ((ah.y - pos.y) / Math.max(hd, 0.5) * 0.5 - 0.06 - tPitch) * Math.min(1, dt * 1.5);   // look a little down the stairs
+      mapDirty = true;
+      if (R.s >= R.L) { stopTour(); toast(areaOf(cur).name + ' · ' + LEVELS[WP[cur].level].name); }
     }
     // height follows the walked path (stairs), level and area follow the nearest stop
-    if (!photoOn && !ghost) { const ty = eyeAt(pos.x, pos.z, pos.y); pos.y += (ty - pos.y) * Math.min(1, dt * 7); }
-    const n = nearestStop(pos.x, pos.z, pos.y); if (n !== cur) { cur = n; updateInfo(); }
+    if (!photoOn && !ghost && !playing) { const ty = eyeAt(pos.x, pos.z, pos.y); pos.y += (ty - pos.y) * Math.min(1, dt * 7); }
+    const n = nearestStop(pos.x, pos.z, pos.y); if (n !== cur) { const a0 = areaOf(cur), l0 = WP[cur].level; cur = n; updateInfo(); if (playing) { if (WP[n].level !== l0) toast(LEVELS[WP[n].level].name); else if (areaOf(n) !== a0) toast(areaOf(n).name); } }
     if (glide || moving || vel.lengthSq() > 1e-4) mapDirty = true;
     if (nav.spin && !playing && !glide && now - lastInput > 12000) tYaw += 0.05 * dt;
   }
@@ -1118,6 +1134,7 @@ window.__cmd = (k, v) => {   // used by the automated screenshot checks
   if (k === 'pitch') { pitch = tPitch = v * Math.PI / 180; }
   if (k === 'photo') setPhoto(!!v);
   if (k === 'ghost') setGhost(!!v);
+  if (k === 'stairs') { const m = MARKERS.find(q => q.route && q.level === v); if (m) { const [a, z] = m.route, list = []; for (let i = a; a < z ? i <= z : i >= z; i += a < z ? 1 : -1) list.push(i); playRoute(list, 'stairs'); } }
   if (k === 'go') goStop(v);
   if (k === 'walk') { keys.add('KeyW'); setTimeout(() => keys.delete('KeyW'), v * 1000); }
   if (k === 'click') { const t = pickWalk(innerWidth / 2, innerHeight * v); if (t) glideTo(t.x, t.z); }
@@ -1126,7 +1143,7 @@ window.__cmd = (k, v) => {   // used by the automated screenshot checks
   if (k === 'map') setMapMode(['2d', '25d'][v] || v);
   if (k === 'isoaz') { isoAz = v; mapDirty = true; }
 };
-window.__dbg = () => ({ ghost, cur, level: WP[cur].level, view, pos: [pos.x, pos.y, pos.z].map(v => +v.toFixed(2)), photoOn, photoA: +photoA.toFixed(2), glide: !!glide, playing: !!playing, scanState, maxTex: MAXTEX, pano: PANO_DIR, dh: dhMeshes.length });
+window.__dbg = () => ({ route: playing ? +(playing.s / playing.L).toFixed(2) : null, ghost, cur, level: WP[cur].level, view, pos: [pos.x, pos.y, pos.z].map(v => +v.toFixed(2)), photoOn, photoA: +photoA.toFixed(2), glide: !!glide, playing: !!playing, scanState, maxTex: MAXTEX, pano: PANO_DIR, dh: dhMeshes.length });
 window.__ready = true;
 </script>
 </body>
