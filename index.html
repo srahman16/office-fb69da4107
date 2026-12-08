@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#101418">
+<title>Office 360 scan: Level 3 to Level 1</title>
+<script src="lib/Cesium/Cesium.js"></script>
+<link rel="stylesheet" href="lib/Cesium/Widgets/widgets.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #101418; color: #eef2f6; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #cesium { position: fixed; inset: 0; }
+  #cesium .cesium-widget-credits { display: none !important; }
+  canvas#view { position: fixed; inset: 0; display: block; touch-action: none; cursor: grab; z-index: 1; }
+  canvas#view.go { cursor: pointer; }
+  #start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, #1c2530 0%, #0c0f13 75%); z-index: 30; padding: 20px; box-sizing: border-box; }
+  #card { max-width: 460px; text-align: center; }
+  #card h1 { font-size: 24px; margin: 0 0 8px; font-weight: 650; }
+  #card p { margin: 0 0 16px; color: #b9c3cd; }
+  #card .keys { font-size: 13px; color: #8e9aa6; text-align: left; margin: 14px auto 0; max-width: 380px; }
+  #card .keys b, #help b { color: #d5dde5; font-weight: 600; }
+  #go { font: inherit; font-weight: 600; font-size: 17px; padding: 13px 30px; border-radius: 26px; border: 0; background: #3d8bfd; color: #fff; min-width: 220px; }
+  #go:disabled { background: #2a3440; color: #9aa6b2; }
+  #bar { height: 4px; background: #2a3440; border-radius: 2px; margin: 14px auto 0; width: 220px; overflow: hidden; }
+  #bar i { display: block; height: 100%; width: 0; background: #3d8bfd; transition: width .2s; }
+  .glass { background: rgba(14, 18, 24, .76); border: 1px solid rgba(255,255,255,.13); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  button { font: inherit; color: #fff; cursor: pointer; }
+  .ui { position: fixed; z-index: 10; display: flex; gap: 8px; }
+  .ui button { font-size: 14px; font-weight: 600; min-width: 46px; height: 46px; padding: 0 14px; border-radius: 23px; border: 1px solid rgba(255,255,255,.14); background: rgba(14, 18, 24, .76); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .ui button:active, .ui button.on { background: rgba(61, 139, 253, .9); border-color: transparent; }
+  #tour { bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); }
+  #side { right: calc(12px + env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); flex-direction: column; }
+  /* map card: plan on the left, building section (levels) on the right */
+  #mapcard { position: fixed; z-index: 10; left: calc(12px + env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); border-radius: 14px; padding: 8px; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; gap: 6px 6px; }
+  #where { grid-column: 1 / 3; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 290px; }
+  #where small { color: #8e9aa6; font-weight: 500; }
+  #map { display: block; width: 236px; height: 236px; border-radius: 10px; background: #0b0e12; touch-action: none; cursor: crosshair; }
+  #section { display: flex; flex-direction: column; justify-content: space-between; width: 50px; position: relative; }
+  #section button { flex: 1; margin: 0; border: 0; border-radius: 8px; background: rgba(255,255,255,.06); font-size: 11px; font-weight: 600; line-height: 1.15; padding: 4px 2px; position: relative; }
+  #section button + button { margin-top: 4px; }
+  #section button.stairs { flex: .7; background: repeating-linear-gradient(135deg, rgba(255,207,90,.14) 0 6px, rgba(255,207,90,.04) 6px 12px); color: #ffcf5a; }
+  #section button.view { outline: 2px solid rgba(61,139,253,.9); outline-offset: -2px; }
+  #section button.here::after { content: ""; position: absolute; right: 4px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: #3d8bfd; box-shadow: 0 0 0 2px #fff; }
+  #mapcard.small #map { width: 148px; height: 148px; }
+  #mapcard.small #section { width: 40px; }
+  #mapcard.small #where { max-width: 190px; font-size: 12px; }
+  #areas { position: fixed; z-index: 16; right: calc(68px + env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); max-height: calc(100% - 110px); overflow-y: auto; display: none; flex-direction: column; gap: 6px; padding: 8px; border-radius: 14px; min-width: 200px; }
+  #areas button { text-align: left; padding: 9px 12px; border-radius: 10px; font-size: 14px; font-weight: 500; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); }
+  #areas button.on { background: rgba(61, 139, 253, .9); }
+  #areas .lv { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #8e9aa6; margin: 4px 4px 0; }
+  #stick { position: fixed; z-index: 10; left: calc(22px + env(safe-area-inset-left)); bottom: calc(80px + env(safe-area-inset-bottom)); width: 104px; height: 104px; border-radius: 50%; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); touch-action: none; display: none; }
+  #stick i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(255,255,255,.33); }
+  body.ready.touch.free #stick { display: block; }
+  #hot { position: fixed; inset: 0; pointer-events: none; z-index: 9; }
+  #hot button { position: absolute; pointer-events: auto; transform: translate(-50%, -100%); font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,.25); background: rgba(14, 18, 24, .78); white-space: nowrap; }
+  #hot button.lift { border-color: rgba(98, 220, 160, .7); }
+  #hot button.stair { border-color: rgba(255, 207, 90, .75); }
+  #help { position: fixed; z-index: 25; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,10,13,.72); padding: 20px; }
+  #help div { max-width: 440px; background: #161c23; border-radius: 16px; padding: 18px 20px; font-size: 14px; color: #c9d2db; }
+  #toast { position: fixed; z-index: 12; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 6px 14px; border-radius: 14px; font-size: 13px; color: #dfe6ee; pointer-events: none; opacity: 0; transition: opacity .3s; white-space: nowrap; }
+  body.globe canvas#view { pointer-events: none; }
+  body.globe #mapcard, body.globe #tour, body.globe #hot { display: none; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./three.module.min.js" } }
+</script>
+</head>
+<body>
+<div id="cesium"></div>
+<div id="start"><div id="card">
+  <h1>Office 360 scan</h1>
+  <p>Level 3, down the stairs to the Level 1 lobby and lifts. Real 360&deg; photos at every stop, a 3D scan in between.</p>
+  <button id="go" disabled>Loading…</button>
+  <div id="bar"><i></i></div>
+  <div class="keys" id="keys"></div>
+</div></div>
+
+<div id="mapcard" class="glass">
+  <div id="where"></div>
+  <canvas id="map"></canvas>
+  <div id="section"></div>
+</div>
+<div class="ui" id="side">
+  <button id="bAreas" title="Areas">&#9776;</button>
+  <button id="bMode" title="Switch between real photos and the 3D scan">3D</button>
+  <button id="bGlobe" title="See the building on the globe">&#127760;</button>
+  <button id="bHelp" title="Controls">?</button>
+</div>
+<div id="areas" class="glass"></div>
+<div class="ui" id="tour">
+  <button id="bPrev" title="Previous stop (,)">&#9664;</button>
+  <button id="bPlay" title="Play the guided tour (P)">&#9654; Tour</button>
+  <button id="bNext" title="Next stop (.)">&#9654;</button>
+</div>
+<div id="hot"></div>
+<div id="stick"><i></i></div>
+<div id="toast" class="glass"></div>
+<div id="help"><div id="helpText"></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+
+const P = new URLSearchParams(location.search);
+const $ = id => document.getElementById(id);
+const MOBILE = P.has('mobile') || matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const go = $('go'), bar = $('bar').firstChild;
+if (MOBILE) document.body.classList.add('touch');
+
+const KEYS_TOUCH = '<b>Touch the floor</b>: a circle shows where you can go; lift your finger to walk there · <b>Drag</b> to look around · <b>Pinch</b> to zoom · <b>Map</b>: tap to jump; the levels on its right switch floor · <b>&#9776;</b> areas · <b>&#9654; Tour</b> guided walk.';
+const KEYS_DESK = '<b>Point at the floor</b>: a circle shows where you can go; click to walk there · <b>Drag</b> to look · <b>Wheel</b> zoom · <b>Map</b>: click to jump; the levels on its right switch floor · <b>&#9776;</b> areas · <b>P</b> guided tour · <b>, .</b> previous / next stop · <b>W A S D</b> free walk in 3D.';
+$('keys').innerHTML = MOBILE ? KEYS_TOUCH : KEYS_DESK;
+$('helpText').innerHTML = (MOBILE ? KEYS_TOUCH : KEYS_DESK) + '<br><br>Labels in the view (<b>Lifts</b>, <b>Stairs</b>) take you between floors. At each stop you see the real 360&deg; photo; while moving, and where people were in the photo, you see the 3D scan (Gaussian splats), which is softer. <b>3D</b> (top right) shows only the scan; <b>&#127760;</b> shows the building on the globe. Slow phone? Try the <a href="spark.html" style="color:#7ec4ff">light viewer</a>.';
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setClearColor(0x000000, 0);
+renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? +(P.get('dpr') || 1.5) : 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.domElement.id = 'view';
+document.body.prepend(renderer.domElement);
+const canvas = renderer.domElement;
+const scene = new THREE.Scene();
+const BASE_FOV = MOBILE ? 75 : 68;
+const camera = new THREE.PerspectiveCamera(BASE_FOV, innerWidth / innerHeight, 0.03, 400);
+camera.rotation.order = 'YXZ';
+// ---------- CesiumJS: the scan as 3D Tiles (glTF KHR_gaussian_splatting + SPZ), placed on the globe ----------
+const viewer = new Cesium.Viewer('cesium', {
+  baseLayer: Cesium.ImageryLayer.fromProviderAsync(Cesium.TileMapServiceImageryProvider.fromUrl(Cesium.buildModuleUrl('Assets/Textures/NaturalEarthII'))),
+  animation: false, timeline: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false,
+  navigationHelpButton: false, fullscreenButton: false, infoBox: false, selectionIndicator: false,
+  skyBox: false, skyAtmosphere: false, msaaSamples: 1, useDefaultRenderLoop: false,
+});
+const cs = viewer.scene, ccam = cs.camera;
+cs.backgroundColor = Cesium.Color.fromBytes(0x10, 0x14, 0x18);
+cs.globe.show = false; cs.fog.enabled = false; if (cs.sun) cs.sun.show = false; if (cs.moon) cs.moon.show = false;
+cs.screenSpaceCameraController.enableInputs = false;
+viewer.useBrowserRecommendedResolution = false;
+viewer.resolutionScale = Math.min(devicePixelRatio, MOBILE ? 1.5 : 2) / devicePixelRatio;
+ccam.frustum.near = 0.03;
+const MAXTEX = renderer.capabilities.maxTextureSize;
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); viewer.resize(); sizeMap(); });
+
+// ---------- data ----------
+const tour = await (await fetch('tour.json', { cache: 'no-cache' })).json();
+const WP = tour.waypoints.map((w, i) => ({ i, p: new THREE.Vector3(...w.p), yaw: w.yaw, floor: w.floor, level: w.level, nb: w.nb || [] }));
+const AREAS = tour.areas || [], LEVELS = tour.levels, MARKERS = tour.markers || [];
+const areaOf = i => { let a = null; for (const x of AREAS) if (x.wp <= i) a = x; return a || { name: LEVELS[WP[i].level].name }; };
+const quality = P.get('q') || (MOBILE ? 'lite' : 'full');
+const src = tour.scans[quality] && tour.scans[quality].tiles ? tour.scans[quality] : tour.scans.lite;
+const PANO_DIR = (MOBILE || MAXTEX < 6144) && tour.panosSmall ? tour.panosSmall : tour.panos;
+
+// ---------- 360 photo layer ----------
+// A sphere around the stop shows the real equirectangular photo. Where the photo had people (mask) it is
+// transparent, so the 3D scan (trained without them) shows through from exactly the same point.
+const panoMat = new THREE.ShaderMaterial({
+  uniforms: { map: { value: null }, mask: { value: null }, opacity: { value: 0 } },
+  vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D map; uniform sampler2D mask; uniform float opacity; varying vec3 vDir;
+    void main(){ vec3 d = normalize(vDir);
+      vec2 uv = vec2(0.5 + atan(d.x, -d.z) / 6.2831853, 1.0 - acos(clamp(d.y, -1.0, 1.0)) / 3.14159265);
+      vec3 c = texture2D(map, uv).rgb; float m = texture2D(mask, uv).r;
+      gl_FragColor = vec4(c, opacity * (1.0 - m)); }`,
+  transparent: true, depthTest: false, depthWrite: false, side: THREE.BackSide,
+});
+const pano = new THREE.Mesh(new THREE.SphereGeometry(60, 128, 64), panoMat);
+pano.renderOrder = 10; pano.frustumCulled = false; pano.visible = false;
+scene.add(pano);
+const texOpts = t => { t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
+async function loadImg(url) {
+  const img = new Image(); img.decoding = 'async'; img.src = url; await img.decode();
+  if (img.naturalWidth <= MAXTEX) return texOpts(new THREE.Texture(img));
+  const c = document.createElement('canvas'); c.width = MAXTEX; c.height = MAXTEX / 2;   // device cannot hold the full size
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return texOpts(new THREE.CanvasTexture(c));
+}
+const cache = new Map(), CACHE_MAX = MOBILE ? 4 : 8;
+function getPano(i) {
+  if (cache.has(i)) { const e = cache.get(i); cache.delete(i); cache.set(i, e); return e; }
+  const n = String(i).padStart(3, '0');
+  const e = { ready: false };
+  e.p = Promise.all([loadImg(PANO_DIR.replace('{i}', n)), loadImg('pano/' + n + '_m.png')]).then(([map, mask]) => { e.map = map; e.mask = mask; e.ready = true; }).catch(() => { e.failed = true; });
+  cache.set(i, e);
+  for (const [k, old] of cache) { if (cache.size <= CACHE_MAX) break; if (k === shownPano || k === cur) continue; cache.delete(k); old.map?.dispose(); old.mask?.dispose(); }
+  return e;
+}
+let photoMode = P.get('mode') !== '3d', shownPano = -1, panoA = 0;
+
+// ---------- navigation circle: appears where you point / touch, snapped to a reachable stop ----------
+const mkMat = o => new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: o, depthTest: false, depthWrite: false });
+// One thin ring, as in the original office viewer: it sits on the floor under the pointer (faint while hovering),
+// brightens on click and slides to the stop you are walking to. Hidden when no stop can be reached there.
+const cursor = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.14, 48), mkMat(0));
+cursor.renderOrder = 20; cursor.rotation.x = -Math.PI / 2; cursor.visible = false; cursor.frustumCulled = false; scene.add(cursor);
+let target = -1, cursorA = 0, cursorWant = 0, lastHit = null;
+const cursorGoal = new THREE.Vector3();
+const ray = new THREE.Raycaster();
+const ndc = (x, y) => new THREE.Vector2(x / innerWidth * 2 - 1, -y / innerHeight * 2 + 1);
+const wrap = a => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+// The stops you can go to from here: those in line of sight (precomputed against the walls of the floor plan).
+function reachable() { const here = WP[free ? nearestWP(pos) : cur]; return here.nb.map(j => WP[j]).concat(free ? [here] : []); }
+function pickTarget(x, y) {
+  ray.setFromCamera(ndc(x, y), camera);
+  const o = ray.ray.origin, d = ray.ray.direction, cand = reachable();
+  if (!cand.length) return -1;
+  const dirYaw = Math.atan2(-d.x, -d.z);
+  let best = -1, bs = 1e9; lastHit = null;
+  if (d.y < -0.04) {   // pointing at the floor: the stop closest to that floor point
+    const fl = WP[cur].floor, t = (fl - o.y) / d.y, hit = o.clone().addScaledVector(d, Math.min(t, 40));
+    lastHit = hit.clone(); lastHit.y = fl + 0.02;
+    const dist = Math.hypot(hit.x - pos.x, hit.z - pos.z);
+    for (const w of cand) {
+      const e = Math.hypot(w.p.x - hit.x, w.p.z - hit.z) + Math.abs(w.floor - fl) * 0.8;
+      const ang = Math.abs(wrap(Math.atan2(-(w.p.x - pos.x), -(w.p.z - pos.z)) - dirYaw));
+      if (ang > 0.6 || e > Math.max(1.6, dist * 0.35)) continue;
+      if (e + ang < bs) { bs = e + ang; best = w.i; }
+    }
+  } else {             // pointing at a wall, doorway or stairs above: the best stop in that direction
+    for (const w of cand) {
+      const v = new THREE.Vector3().subVectors(w.p, pos), hd = Math.hypot(v.x, v.z);
+      const ang = Math.abs(wrap(Math.atan2(-v.x, -v.z) - dirYaw)), va = Math.abs(Math.atan2(w.floor + 1.0 - o.y, Math.max(hd, 0.3)) - Math.asin(d.y));
+      if (ang > 0.35 || hd < 0.4) continue;
+      const s = ang * 3 + va + hd * 0.04;
+      if (s < bs) { bs = s; best = w.i; }
+    }
+  }
+  return best;
+}
+// mode 'hover': faint ring at the pointed floor spot; 'go': bright, sliding to the destination stop
+function showCursor(i, mode = 'hover') {
+  target = i;
+  if (i < 0) { cursorWant = 0; canvas.classList.remove('go'); return; }
+  const w = WP[i], dest = new THREE.Vector3(w.p.x, w.floor + 0.02, w.p.z);
+  const at = lastHit && lastHit.distanceTo(pos) < 14 ? lastHit : dest;
+  if (mode === 'go') { if (cursorA < 0.05) cursor.position.copy(at); cursorGoal.copy(dest); cursorWant = 0.95; }
+  else { cursor.position.copy(at); cursorGoal.copy(at); cursorWant = 0.45; }
+  canvas.classList.add('go');
+}
+
+// ---------- scan ----------
+const GEO = tour.geo || { lon: 151.2093, lat: -33.8688, height: 30 };
+const ENU = Cesium.Transforms.eastNorthUpToFixedFrame(Cesium.Cartesian3.fromDegrees(GEO.lon, GEO.lat, GEO.height));
+const toWorld = (x, y, z, w = 1) => Cesium.Matrix4.multiplyByPoint(ENU, new Cesium.Cartesian3(x, -z, y), new Cesium.Cartesian3());   // viewer (Y up) -> ECEF
+const dirWorld = (x, y, z) => Cesium.Matrix4.multiplyByPointAsVector(ENU, new Cesium.Cartesian3(x, -z, y), new Cesium.Cartesian3());
+let tileset;
+try {
+  tileset = await Cesium.Cesium3DTileset.fromUrl(src.tiles, { maximumScreenSpaceError: 1, cullRequestsWhileMoving: false, foveatedScreenSpaceError: false });
+  cs.primitives.add(tileset);
+} catch (e) { go.textContent = 'Could not load the scan'; $('keys').textContent = String(e); throw e; }
+let tilesDone = false;
+tileset.tileLoad.addEventListener(() => { const st = tileset.statistics; const f = Math.min(0.99, st.numberOfLoadedTilesTotal / Math.max(1, src.count)); bar.style.width = (100 * f).toFixed(0) + '%'; if (!tilesDone) go.textContent = 'Loading ' + Math.floor(100 * f) + '%'; });
+tileset.allTilesLoaded.addEventListener(() => { tilesDone = true; });
+function syncCesium() {   // our camera drives Cesium's: same position, direction and vertical field of view
+  const cp = Math.cos(pitch), f = [-Math.sin(yaw) * cp, Math.sin(pitch), -Math.cos(yaw) * cp];
+  const u = [Math.sin(yaw) * Math.sin(pitch), Math.cos(pitch), Math.cos(yaw) * Math.sin(pitch)];
+  ccam.setView({ destination: toWorld(pos.x, pos.y, pos.z), orientation: { direction: dirWorld(...f), up: dirWorld(...u) } });
+  const a = innerWidth / innerHeight, v = camera.fov * Math.PI / 180;
+  ccam.frustum.fov = a > 1 ? 2 * Math.atan(Math.tan(v / 2) * a) : v;
+}
+
+// ---------- camera state and movement ----------
+let yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, fov = BASE_FOV, tFov = BASE_FOV;
+const pos = new THREE.Vector3();
+let fly = null, playing = false, playEnd = null, dwell = 0, cur = Math.min(WP.length - 1, +(P.get('wp') || tour.start || 0)), lastInput = 0, free = false;
+function arrive(i) { cur = i; free = false; document.body.classList.remove('free'); getPano(i); for (const j of [i + 1, i + 2, i - 1]) if (WP[j]) getPano(j); updateInfo(); }
+function goTo(i, opts = {}) {
+  i = Math.max(0, Math.min(WP.length - 1, i)); const w = WP[i];
+  const d = pos.distanceTo(w.p), far = opts.instant || d > 16 || (WP[cur].nb.indexOf(i) < 0 && Math.abs(i - cur) > 2 && d > 3);
+  getPano(i);
+  if (far) {   // not in sight: cut to it (with the photo fading in) instead of flying through walls
+    pos.copy(w.p); if (opts.face !== false) yaw = tYaw = w.yaw; fly = null; panoA = 0; shownPano = -1; arrive(i); return;
+  }
+  const dir = new THREE.Vector3().subVectors(w.p, pos); let y1 = tYaw;
+  const moveYaw = Math.atan2(-dir.x, -dir.z);
+  if (opts.face || (Math.hypot(dir.x, dir.z) > 0.3 && Math.abs(wrap(moveYaw - tYaw)) > 1.9)) y1 = tYaw + wrap(moveYaw - tYaw);
+  fly = { a: pos.clone(), b: w.p.clone(), t: 0, dur: Math.min(1.8, 0.6 + d * 0.22), y0: tYaw, y1, to: i };
+  cur = i; updateInfo();
+}
+function nearestWP(p, level) { let b = 0, bd = 1e9; for (const w of WP) { if (level !== undefined && w.level !== level) continue; const d = w.p.distanceToSquared(p); if (d < bd) { bd = d; b = w.i; } } return b; }
+function togglePlay(on = !playing, end = null) {
+  playing = on; playEnd = on ? end : null; dwell = 0; $('bPlay').classList.toggle('on', playing); $('bPlay').innerHTML = playing ? '&#10073;&#10073; Pause' : '&#9654; Tour';
+  if (playing) { toast('Guided tour: ' + areaOf(cur).name); if (free) goTo(nearestWP(pos)); }
+}
+function stopAuto() { if (playing) togglePlay(false); }
+
+// ---------- map and building section ----------
+const mapC = $('map'), mctx = mapC.getContext('2d');
+const mapImgs = LEVELS.map(l => { const im = new Image(); im.src = l.img; im.onload = () => mapDirty = true; return im; });
+let mapLevel = 0, mapAuto = true, mapDirty = true, mapXf = null;
+const ROT = tour.mapRot || 0;
+function sizeMap() {
+  const small = MOBILE && Math.min(innerWidth, innerHeight) < 520;
+  $('mapcard').classList.toggle('small', small);
+  const css = small ? 148 : 236; mapC.width = mapC.height = Math.round(css * Math.min(devicePixelRatio, 2)); mapDirty = true;
+}
+sizeMap();
+const sect = $('section');
+LEVELS.forEach((l, k) => {   // top floor first, like a building section
+  const b = document.createElement('button'); b.innerHTML = l.name.replace('Level ', 'L').replace('Stairs', 'Stairs');
+  if (/stair/i.test(l.name)) b.classList.add('stairs');
+  b.title = l.name; b.onclick = () => { mapLevel = k; mapAuto = false; mapDirty = true; };
+  sect.appendChild(b);
+});
+function mapTransform(L) {
+  const ids = WP.filter(w => w.level === L), c = Math.cos(ROT), s = Math.sin(ROT);
+  let minx = 1e9, maxx = -1e9, minz = 1e9, maxz = -1e9;
+  for (const w of ids) { const x = w.p.x * c - w.p.z * s, z = w.p.x * s + w.p.z * c; minx = Math.min(minx, x); maxx = Math.max(maxx, x); minz = Math.min(minz, z); maxz = Math.max(maxz, z); }
+  const W = mapC.width, span = Math.max(maxx - minx, maxz - minz) + 2 * (L === 1 ? 1.5 : 2.5), k = W / span;
+  return new DOMMatrix().translateSelf(W / 2, W / 2).scaleSelf(k, k).translateSelf(-(minx + maxx) / 2, -(minz + maxz) / 2).rotateSelf(ROT * 180 / Math.PI);
+}
+function drawMap() {
+  const W = mapC.width, L = mapLevel, lv = LEVELS[L];
+  mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, W, W);
+  const xf = mapTransform(L); mapXf = xf; mctx.setTransform(xf);
+  const m = 1 / Math.hypot(xf.a, xf.b);
+  const img = mapImgs[L]; if (img.complete && img.naturalWidth) { mctx.globalAlpha = 0.6; mctx.drawImage(img, lv.x0, lv.z0, lv.x1 - lv.x0, lv.z1 - lv.z0); mctx.globalAlpha = 1; }
+  mctx.lineWidth = 2.2 * m; mctx.strokeStyle = 'rgba(126,196,255,.5)'; mctx.lineJoin = 'round';
+  mctx.beginPath(); let pen = false;
+  for (const w of WP) { if (w.level !== L) { pen = false; continue; } pen ? mctx.lineTo(w.p.x, w.p.z) : mctx.moveTo(w.p.x, w.p.z); pen = true; }
+  mctx.stroke();
+  for (const w of WP) if (w.level === L) { mctx.fillStyle = 'rgba(255,255,255,.7)'; mctx.beginPath(); mctx.arc(w.p.x, w.p.z, 1.7 * m, 0, 7); mctx.fill(); }
+  const labels = [];
+  for (const mk of MARKERS) if (mk.level === L) labels.push({ q: new DOMPoint(mk.p[0], mk.p[2]), t: mk.label, c: mk.kind === 'lift' ? '#62dca0' : '#ffcf5a' });
+  for (let i = 1; i < WP.length; i++) if (WP[i].level !== WP[i - 1].level) {
+    const w = WP[i].level === L ? WP[i] : WP[i - 1].level === L ? WP[i - 1] : null;
+    if (w && labels.every(o => Math.hypot(o.q.x - w.p.x, o.q.y - w.p.z) > 2.5)) labels.push({ q: new DOMPoint(w.p.x, w.p.z), t: L === 1 ? (WP[i].level === 1 ? 'from ' : 'to ') + LEVELS[WP[i].level === 1 ? WP[i - 1].level : WP[i].level].name : 'Stairs', c: '#ffcf5a' });
+  }
+  if (WP[cur].level === L || free) {
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw), half = Math.min(1.2, camera.fov * Math.PI / 360 * camera.aspect * 0.8), R = 34 * m;
+    mctx.fillStyle = 'rgba(61,139,253,.35)'; mctx.beginPath(); mctx.moveTo(pos.x, pos.z);
+    const a0 = Math.atan2(fz, fx); mctx.arc(pos.x, pos.z, R, a0 - half, a0 + half); mctx.closePath(); mctx.fill();
+    mctx.fillStyle = '#3d8bfd'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 2 * m; mctx.beginPath(); mctx.arc(pos.x, pos.z, 6 * m, 0, 7); mctx.fill(); mctx.stroke();
+  }
+  mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.font = `600 ${Math.round(W / 21)}px system-ui`;
+  for (const o of labels) { const s = xf.transformPoint(o.q); mctx.fillStyle = o.c; mctx.beginPath(); mctx.arc(s.x, s.y, W / 60, 0, 7); mctx.fill(); mctx.fillText(o.t, s.x + W / 40, s.y + W / 70); }
+  [...sect.children].forEach((b, k) => { b.classList.toggle('view', k === L); b.classList.toggle('here', k === WP[cur].level); });
+}
+mapC.addEventListener('pointerdown', e => {
+  if (!mapXf) return; const r = mapC.getBoundingClientRect();
+  const p = mapXf.inverse().transformPoint(new DOMPoint((e.clientX - r.left) * mapC.width / r.width, (e.clientY - r.top) * mapC.height / r.height));
+  let b = -1, bd = 1e9; for (const w of WP) if (w.level === mapLevel) { const d = (w.p.x - p.x) ** 2 + (w.p.z - p.y) ** 2; if (d < bd) { bd = d; b = w.i; } }
+  if (b >= 0) { stopAuto(); mapAuto = true; goTo(b); }
+});
+
+// ---------- areas ----------
+const areasEl = $('areas');
+let lastLv = -1;
+AREAS.forEach((a, k) => {
+  const lv = WP[a.wp].level;
+  if (lv !== lastLv) { const h = document.createElement('div'); h.className = 'lv'; h.textContent = LEVELS[lv].name; areasEl.appendChild(h); lastLv = lv; }
+  const b = document.createElement('button'); b.textContent = a.name; b.dataset.k = k;
+  b.onclick = () => { stopAuto(); goTo(a.wp, { face: true }); areasEl.style.display = 'none'; };
+  areasEl.appendChild(b);
+});
+$('bAreas').onclick = () => { areasEl.style.display = areasEl.style.display === 'flex' ? 'none' : 'flex'; };
+function updateInfo() {
+  const a = areaOf(cur), L = LEVELS[WP[cur].level].name;
+  $('where').innerHTML = (a.name === L ? '' : a.name + ' · ') + '<small>' + L + '</small>';
+  [...areasEl.querySelectorAll('button')].forEach(b => b.classList.toggle('on', AREAS[+b.dataset.k] === a));
+  if (mapAuto) mapLevel = WP[cur].level;
+  mapDirty = true;
+}
+let toastT = 0;
+function toast(s) { const t = $('toast'); t.textContent = s; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 2400); }
+
+// ---------- labels in the view: lifts and stairs take you between floors ----------
+const hotEl = $('hot');
+const hots = MARKERS.filter(m => m.go !== undefined || m.route).map(m => {
+  const b = document.createElement('button'); b.className = m.kind === 'lift' ? 'lift' : 'stair'; b.textContent = m.button || m.label;
+  b.onclick = () => { stopAuto();
+    if (m.route) { goTo(m.route[0], { instant: true }); togglePlay(true, m.route[1]); toast(m.toast || 'Taking the stairs'); }
+    else { goTo(m.go, { instant: true }); toast(m.toast || LEVELS[WP[m.go].level].name); } };
+  hotEl.appendChild(b); return { m, b, v: new THREE.Vector3(...m.p) };
+});
+function placeHots() {
+  for (const h of hots) {
+    const d = h.v.distanceTo(pos), show = h.m.level === WP[cur].level && d < 14 && !fly;
+    let vis = false;
+    if (show) { const s = h.v.clone().project(camera); if (s.z < 1 && Math.abs(s.x) < 0.95 && Math.abs(s.y) < 0.9) { vis = true; h.b.style.left = (s.x + 1) / 2 * innerWidth + 'px'; h.b.style.top = (1 - s.y) / 2 * innerHeight + 'px'; } }
+    h.b.style.display = vis ? 'block' : 'none';
+  }
+}
+
+// ---------- input ----------
+const keys = new Set();
+addEventListener('keydown', e => {
+  keys.add(e.code);
+  if (e.code === 'KeyP') togglePlay();
+  if (e.code === 'Period') { stopAuto(); goTo(cur + 1, { face: true }); }
+  if (e.code === 'Comma') { stopAuto(); goTo(cur - 1, { face: true }); }
+});
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+const pointers = new Map(); let dragDist = 0, pinch0 = 0, downT = 0;
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 1) { dragDist = 0; downT = performance.now(); if (e.pointerType !== 'mouse') showCursor(pickTarget(e.clientX, e.clientY)); }
+  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); showCursor(-1); }
+  areasEl.style.display = 'none';
+});
+canvas.addEventListener('pointermove', e => {
+  const p = pointers.get(e.pointerId);
+  if (!p) { if (e.pointerType === 'mouse' && !fly) showCursor(pickTarget(e.clientX, e.clientY)); return; }
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (pointers.size === 1) {
+    dragDist += Math.abs(dx) + Math.abs(dy);
+    if (dragDist > 8) { showCursor(-1); stopAuto(); }
+    const k = (MOBILE ? 0.0045 : 0.0034) * (camera.fov / BASE_FOV);
+    tYaw += dx * k; tPitch = THREE.MathUtils.clamp(tPitch + dy * k, -1.45, 1.45);
+  } else if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+    tFov = THREE.MathUtils.clamp(tFov * pinch0 / Math.max(d, 1), 30, BASE_FOV + 10); pinch0 = d; dragDist = 99;
+  }
+});
+canvas.addEventListener('pointerup', e => {
+  const tap = pointers.size === 1 && dragDist < 8 && performance.now() - downT < 600;
+  pointers.delete(e.pointerId);
+  if (tap) { const t = pickTarget(e.clientX, e.clientY); stopAuto(); if (t >= 0) { showCursor(t, 'go'); goTo(t); } else { showCursor(-1); toast(MOBILE ? 'Touch the floor where you want to go' : 'Point at the floor where you want to go'); } }
+  if (e.pointerType !== 'mouse' && !fly) showCursor(-1);
+});
+canvas.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); showCursor(-1); });
+canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') showCursor(-1); });
+canvas.addEventListener('wheel', e => { e.preventDefault(); tFov = THREE.MathUtils.clamp(tFov * (e.deltaY > 0 ? 1.08 : 0.93), 30, BASE_FOV + 10); }, { passive: false });
+// joystick (touch) for free walking in 3D mode
+const stick = $('stick'), knob = stick.firstChild; let sv = { x: 0, y: 0 }, sid = null;
+stick.addEventListener('pointerdown', e => { sid = e.pointerId; stick.setPointerCapture(sid); moveStick(e); stopAuto(); });
+stick.addEventListener('pointermove', e => { if (e.pointerId === sid) moveStick(e); });
+const endStick = () => { sid = null; sv = { x: 0, y: 0 }; knob.style.transform = ''; };
+stick.addEventListener('pointerup', endStick); stick.addEventListener('pointercancel', endStick);
+function moveStick(e) {
+  const r = stick.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2);
+  const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } sv = { x, y }; knob.style.transform = `translate(${x * 30}px, ${y * 30}px)`;
+}
+$('bPrev').onclick = () => { stopAuto(); goTo(cur - 1, { face: true }); };
+$('bNext').onclick = () => { stopAuto(); goTo(cur + 1, { face: true }); };
+$('bPlay').onclick = () => togglePlay();
+$('bMode').onclick = () => {
+  photoMode = !photoMode; $('bMode').textContent = photoMode ? '3D' : 'Photo'; $('bMode').classList.toggle('on', !photoMode);
+  document.body.classList.toggle('free', !photoMode);
+  toast(photoMode ? 'Real 360° photos at the stops' : '3D scan: the joystick / W A S D walk freely');
+};
+let globe = false, inside = null;
+$('bGlobe').onclick = () => {
+  globe = !globe; $('bGlobe').classList.toggle('on', globe); stopAuto();
+  if (globe) {
+    inside = { pos: pos.clone(), yaw: tYaw, pitch: tPitch }; panoA = 0; pano.visible = false; showCursor(-1);
+    cs.globe.show = true; cs.skyAtmosphere = new Cesium.SkyAtmosphere(); cs.skyAtmosphere.show = true;
+    ccam.flyTo({ destination: Cesium.Cartesian3.fromDegrees(GEO.lon, GEO.lat - 0.0012, GEO.height + 140), orientation: { heading: 0, pitch: Cesium.Math.toRadians(-45), roll: 0 }, duration: 2.5 });
+    cs.screenSpaceCameraController.enableInputs = true;
+    toast('Globe view: drag to orbit · tap 🌐 to go back inside');
+  } else {
+    cs.screenSpaceCameraController.enableInputs = false; cs.globe.show = false; if (cs.skyAtmosphere) cs.skyAtmosphere.show = false;
+    pos.copy(inside.pos); yaw = tYaw = inside.yaw; pitch = tPitch = inside.pitch;
+  }
+  document.body.classList.toggle('globe', globe);
+};
+$('bHelp').onclick = () => $('help').style.display = 'flex';
+$('help').onclick = () => $('help').style.display = 'none';
+
+// ---------- loop ----------
+let last = performance.now(), frameNo = 0;
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const STRIDE = 2, DWELL = 1.6;
+renderer.setAnimationLoop(now => {
+  if (globe) { viewer.render(); renderer.clear(); return; }
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; frameNo++;
+  const fast = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 2.5 : 1;
+  let mf = -sv.y, ms = sv.x, mu = (keys.has('KeyE') ? 1 : 0) - (keys.has('KeyQ') ? 1 : 0);
+  if (keys.has('KeyW') || keys.has('ArrowUp')) mf += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) mf -= 1;
+  if (keys.has('KeyD')) ms += 1; if (keys.has('KeyA')) ms -= 1;
+  if (keys.has('ArrowLeft')) tYaw += 1.6 * dt; if (keys.has('ArrowRight')) tYaw -= 1.6 * dt;
+  if (mf || ms || mu) {
+    stopAuto(); fly = null; free = true; lastInput = now; showCursor(-1);
+    const f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), r = new THREE.Vector3(-f.z, 0, f.x);
+    pos.addScaledVector(f, mf * 1.3 * fast * dt).addScaledVector(r, ms * 1.1 * fast * dt); pos.y += mu * 0.8 * dt;
+    const n = nearestWP(pos); if (n !== cur) { cur = n; updateInfo(); }
+    mapDirty = true;
+  } else if (free && photoMode && now - lastInput > 900) {
+    const n = nearestWP(pos); if (pos.distanceTo(WP[n].p) < 1.6) goTo(n); free = false;
+  }
+  if (fly) {
+    fly.t = Math.min(1, fly.t + dt / fly.dur); const k = ease(fly.t);
+    pos.lerpVectors(fly.a, fly.b, k); tYaw = fly.y0 + (fly.y1 - fly.y0) * k; mapDirty = true;
+    if (fly.t >= 1) { const to = fly.to; fly = null; arrive(to); if (!MOBILE || pointers.size === 0) showCursor(-1); }
+  }
+  if (playing && !fly) {
+    const endI = playEnd ?? WP.length - 1, dirn = endI < cur ? -1 : 1;
+    const nxt = dirn > 0 ? Math.min(endI, cur + STRIDE) : Math.max(endI, cur - STRIDE), e = getPano(nxt);
+    dwell += dt;
+    const shown = !photoMode || (shownPano === cur && panoA > 0.95) || getPano(cur).failed;
+    if (cur === endI) { togglePlay(false); if (playEnd !== null) toast(LEVELS[WP[cur].level].name); }
+    else if ((shown && dwell > DWELL && (e.ready || e.failed)) || dwell > 6) {
+      dwell = 0; const a0 = areaOf(cur).name, l0 = WP[cur].level; goTo(nxt, { face: true });
+      if (WP[nxt].level !== l0) toast(LEVELS[WP[nxt].level].name); else if (areaOf(nxt).name !== a0) toast(areaOf(nxt).name);
+    }
+  }
+  // photo layer
+  const atStop = !fly && !free && pos.distanceTo(WP[cur].p) < 0.05;
+  const e = cache.get(cur);
+  let want = 0;
+  if (photoMode && atStop && e && e.ready) {
+    if (shownPano !== cur) { if (panoA <= 0.02) { shownPano = cur; panoMat.uniforms.map.value = e.map; panoMat.uniforms.mask.value = e.mask; pano.position.copy(WP[cur].p); } }
+    if (shownPano === cur) want = 1;
+  }
+  panoA += (want - panoA) * Math.min(1, dt * (want ? 6 : 14)); if (panoA < 0.003) panoA = 0;
+  panoMat.uniforms.opacity.value = panoA; pano.visible = panoA > 0;
+  // navigation ring: fades in/out, slides to the destination after a click
+  cursorA += (cursorWant - cursorA) * Math.min(1, dt * 12);
+  cursor.visible = cursorA > 0.01;
+  if (cursor.visible) { cursor.position.lerp(cursorGoal, Math.min(1, dt * 7)); cursor.material.opacity = cursorA; }
+  const kL = 1 - Math.exp(-dt * 14);
+  yaw += (tYaw - yaw) * kL; pitch += (tPitch - pitch) * kL;
+  if (Math.abs(tFov - fov) > 0.01) { fov += (tFov - fov) * kL; camera.fov = fov; camera.updateProjectionMatrix(); }
+  camera.position.copy(pos); camera.rotation.set(pitch, yaw, 0);
+  if (!globe) syncCesium();
+  viewer.render();
+  if (!globe) renderer.render(scene, camera); else renderer.clear();
+  placeHots();
+  if (frameNo % 3 === 0 && (mapDirty || Math.abs(yaw - tYaw) > 1e-3)) { drawMap(); mapDirty = false; }
+});
+
+pos.copy(WP[cur].p); yaw = tYaw = WP[cur].yaw; pitch = tPitch = -0.12; arrive(cur);
+await getPano(cur).p;
+await new Promise(r => { if (tilesDone) r(); else tileset.allTilesLoaded.addEventListener(r); setTimeout(r, 60000); });
+go.disabled = false; go.textContent = 'Enter'; bar.style.width = '100%';
+go.onclick = () => { $('start').remove(); document.body.classList.add('ready'); toast(MOBILE ? 'Touch the floor to see where you can go' : 'Point at the floor to see where you can go'); if (P.get('autoplay') !== null) togglePlay(true); };
+if (P.get('skip') !== null) go.onclick();
+window.__cmd = (k, v) => {   // used by the automated screenshot checks
+  if (k === 'wp') { fly = null; free = false; pos.copy(WP[v].p); yaw = tYaw = WP[v].yaw; arrive(v); }
+  if (k === 'yaw') { yaw = tYaw = WP[cur].yaw + v * Math.PI / 180; }
+  if (k === 'pitch') { pitch = tPitch = v * Math.PI / 180; }
+  if (k === 'mode') { photoMode = !!v; }
+  if (k === 'go') goTo(v);
+  if (k === 'point') { const t = pickTarget(innerWidth / 2, innerHeight * v); showCursor(t); }
+  if (k === 'click') { const t = pickTarget(innerWidth / 2, innerHeight * v); if (t >= 0) goTo(t); }
+};
+window.__dbg = () => ({ tiles: tileset.statistics.numberOfLoadedTilesTotal, tilesDone,  cur, target, level: WP[cur].level, nb: WP[cur].nb.length, panoA: +panoA.toFixed(2), shownPano, free, fly: !!fly, maxTex: MAXTEX, pano: PANO_DIR });
+window.__ready = true;
+</script>
+</body>
+</html>
