@@ -197,7 +197,9 @@ $('helpText').innerHTML = '<b>3D walking</b><ul><li>' + (MOBILE ? KEYS_TOUCH : K
 // ---------- renderer ----------
 const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: OVERLAY, powerPreference: 'high-performance' });
 renderer.setClearColor(0x000000, 0);
-renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? +(P.get('dpr') || 1.5) : 2));
+const RS = MOBILE ? Math.min(devicePixelRatio, +(P.get('dpr') || 1.5))
+  : Math.max(Math.min(devicePixelRatio, 2), +(P.get('rs') || 1.5));   // render scale (desktop supersampling)
+renderer.setPixelRatio(RS);
 renderer.setSize(innerWidth, innerHeight);
 renderer.domElement.id = 'view';
 document.body.prepend(renderer.domElement);
@@ -216,7 +218,7 @@ let sparkP = null;
 const sparkMod = () => sparkP ??= import('@sparkjsdev/spark').then(S => {
   // as in the original office viewer: blur 0.15 is closest to the photos, and Spark's linear-light blending
   // (which it switches on when drawing off-screen, as we do for the picture pass) is turned off to keep the trained colours
-  const sr = new S.SparkRenderer({ renderer, blurAmount: 0.15, maxStdDev: Math.sqrt(8), minAlpha: 0.5 / 255 });
+  const sr = new S.SparkRenderer({ renderer, accumExtSplats: !MOBILE, blurAmount: 0.15, maxStdDev: Math.sqrt(8), minAlpha: 0.5 / 255 });
   const before = sr.onBeforeRender.bind(sr); sr.onBeforeRender = (...a) => { before(...a); if (sr.uniforms?.encodeLinear) sr.uniforms.encodeLinear.value = false; };
   splatScene.add(sr); return S; });
 
@@ -259,7 +261,7 @@ function ensureScan(onProg) {
   scanP = (async () => {
     const S = await sparkMod();
     const bytes = await fetchJoined(P.get('scan') ? [{ f: P.get('scan'), bytes: 3e7 }] : src.parts, onProg);   // ?scan= for side-by-side checks
-    scanMesh = new S.SplatMesh({ fileBytes: bytes, fileName: src.name });
+    scanMesh = new S.SplatMesh({ fileBytes: bytes, fileName: src.name, extSplats: !MOBILE });   // full-precision positions on desktop (16-bit ones look soft)
     await scanMesh.initialized; applyAlign(scanMesh); splatScene.add(scanMesh); scanState = 2;
   })();
   return scanP;
@@ -442,6 +444,52 @@ function routeAt(R, s) {
   s = Math.max(0, Math.min(R.L, s)); let k = 0; while (k < R.pts.length - 2 && R.cum[k + 1] <= s) k++;
   const seg = R.cum[k + 1] - R.cum[k], u = seg > 1e-6 ? (s - R.cum[k]) / seg : 1;
   return { k, p: new THREE.Vector3().lerpVectors(R.pts[k], R.pts[k + 1], u), seg };
+}
+// stairs: W/S follow the recorded stair path (both directions), the view turns with the flights
+const STAIR = (() => { const m = MARKERS.find(q => q.route); if (!m) return null;
+  const lo = Math.max(0, Math.min(...m.route) - 1), hi = Math.min(WP.length - 1, Math.max(...m.route)), ids = [];
+  for (let i = lo; i <= hi; i++) ids.push(i); return ids; })();
+let rail = null;   // { R, eye, s, dir }
+function railBuild() {
+  const pts = STAIR.map(i => new THREE.Vector3(WP[i].p.x, WP[i].p.y + nav.eye - 1.5, WP[i].p.z));
+  const cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + pts[k].distanceTo(pts[k - 1]));
+  return { pts, cum, L: cum[cum.length - 1] };
+}
+function railProject(R, p) {     // closest point on the path; height counts so we stay on our own flight
+  let best = 0, bd = 1e9;
+  for (let k = 0; k < R.pts.length - 1; k++) {
+    const a = R.pts[k], b = R.pts[k + 1], ab = b.clone().sub(a), l2 = ab.lengthSq();
+    const u = l2 > 1e-9 ? Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / l2)) : 0, q = a.clone().addScaledVector(ab, u);
+    const d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2 + (2.5 * (q.y - p.y)) ** 2;
+    if (d < bd) { bd = d; best = R.cum[k] + u * (R.cum[k + 1] - R.cum[k]); }
+  }
+  return best;
+}
+function railStep(want, mf, speed, dt) {   // returns true when the stairs handled this frame's movement
+  if (!STAIR || ghost || glide || playing || photoOn || WP[cur].level !== 1) { rail = null; return false; }
+  if (!rail || rail.eye !== nav.eye) rail = { R: railBuild(), eye: nav.eye, s: null, dir: 0 };
+  const R = rail.R;
+  if (rail.s === null || routeAt(R, rail.s).p.distanceTo(pos) > 0.6) { rail.s = railProject(R, pos); rail.dir = 0; }
+  const wl = want.length();
+  if (wl < 0.05) { rail.dir = 0; return true; }
+  if (!rail.dir) {                          // direction chosen when you start moving, kept round the landings
+    const a = routeAt(R, rail.s - 0.4).p, b = routeAt(R, rail.s + 0.4).p, tx = b.x - a.x, tz = b.z - a.z, tl = Math.hypot(tx, tz) || 1;
+    const along = (want.x * tx + want.y * tz) / tl;
+    if (Math.abs(along) < 0.15 * wl) return true;   // straight across the stairs: stay put
+    rail.dir = along > 0 ? 1 : -1;
+  }
+  const ns = rail.s + rail.dir * speed * dt;
+  if (ns < 0 || ns > R.L) { rail = null; return false; }   // off the end: back to free walking on the floor
+  rail.s = ns; pos.copy(routeAt(R, ns).p); vel.set(0, 0); mapDirty = true;
+  if (mf > 0) {                             // look where the stairs go (averaged ahead: the recorded path zig-zags)
+    let ax = 0, ay = 0, az = 0;
+    for (const d of [0.8, 1.6, 2.4]) { const q = routeAt(R, ns + rail.dir * d).p; ax += q.x / 3; ay += q.y / 3; az += q.z / 3; }
+    const hd = Math.hypot(ax - pos.x, az - pos.z);
+    if (hd > 0.2) tYaw += wrap(Math.atan2(-(ax - pos.x), -(az - pos.z)) - tYaw) * Math.min(1, dt * 3.5);
+    const slope = Math.max(-0.7, Math.min(0.7, (ay - pos.y) / Math.max(hd, 0.8)));
+    tPitch += (slope * 0.35 - 0.05 - tPitch) * Math.min(1, dt * 2);
+  }
+  return true;
 }
 function routeTo(i) { const a = nearestStop(pos.x, pos.z, pos.y), list = []; for (let k = a; a < i ? k <= i : k >= i; k += a < i ? 1 : -1) list.push(k); return list; }
 function stopTour() { if (!playing) return; playing = null; $('bPlay').classList.remove('on'); $('bPlay').innerHTML = '&#9654;<span class="t"> Tour</span>'; }
@@ -1037,7 +1085,8 @@ renderer.setAnimationLoop(now => {
     const f = new THREE.Vector2(-Math.sin(yaw), -Math.cos(yaw)), r = new THREE.Vector2(Math.cos(yaw), -Math.sin(yaw));
     const want = f.multiplyScalar(mf).add(r.multiplyScalar(ms)).multiplyScalar(nav.speed * fast);
     vel.lerp(want, Math.min(1, dt * (moving ? 8 : 10)));
-    if (vel.lengthSq() > 1e-5 && !glide) { if (!tryMove(vel.x * dt, vel.y * dt)) vel.multiplyScalar(0.5); }
+    const railed = railStep(want, mf, nav.speed * fast * Math.min(1, l), dt);
+    if (vel.lengthSq() > 1e-5 && !glide && !railed) { if (!tryMove(vel.x * dt, vel.y * dt)) vel.multiplyScalar(0.5); }
     if (ghost && !glide) { const mu = (keys.has('KeyE') || keys.has('PageUp') ? 1 : 0) - (keys.has('KeyQ') || keys.has('PageDown') ? 1 : 0); if (mu) { pos.y += mu * nav.speed * 0.8 * dt; lastInput = now; mapDirty = true; } }
     // gliding (click, map, tour)
     if (glide) {
@@ -1062,7 +1111,7 @@ renderer.setAnimationLoop(now => {
       if (R.s >= R.L) { stopTour(); toast(areaOf(cur).name + ' · ' + LEVELS[WP[cur].level].name); }
     }
     // height follows the walked path (stairs), level and area follow the nearest stop
-    if (!photoOn && !ghost && !playing) { const ty = eyeAt(pos.x, pos.z, pos.y); pos.y += (ty - pos.y) * Math.min(1, dt * 7); }
+    if (!photoOn && !ghost && !playing && !railed) { const ty = eyeAt(pos.x, pos.z, pos.y); pos.y += (ty - pos.y) * Math.min(1, dt * 7); }
     const n = nearestStop(pos.x, pos.z, pos.y); if (n !== cur) { const a0 = areaOf(cur), l0 = WP[cur].level; cur = n; updateInfo(); if (playing) { if (WP[n].level !== l0) toast(LEVELS[WP[n].level].name); else if (areaOf(n) !== a0) toast(areaOf(n).name); } }
     if (glide || moving || vel.lengthSq() > 1e-4) mapDirty = true;
     if (nav.spin && !playing && !glide && now - lastInput > 12000) tYaw += 0.05 * dt;
