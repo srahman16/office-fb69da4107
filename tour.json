@@ -13597,16 +13597,16 @@
  "scans": {
   "full": {
    "tiles": "tiles_full/tileset.json",
-   "count": 196
+   "count": 283
   },
   "lite": {
    "tiles": "tiles_lite/tileset.json",
-   "count": 193,
+   "count": 283,
    "name": "office_lite.spz",
    "parts": [
     {
      "f": "office_lite.spz",
-     "bytes": 21843250
+     "bytes": 21797445
     }
    ]
   }
